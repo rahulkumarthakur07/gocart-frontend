@@ -6,15 +6,17 @@ Next.js storefront for the GoCart multi-vendor marketplace. Talks to the GoCart 
 
 Copy `.env.example` to `.env.local`:
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:4000
-NEXT_PUBLIC_CURRENCY_SYMBOL=$
-```
-
-Production example:
+Production (YetiWize):
 
 ```env
 NEXT_PUBLIC_API_URL=https://api.yetiwize.com
+NEXT_PUBLIC_CURRENCY_SYMBOL=$
+```
+
+Local dev (`.env.local`):
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_CURRENCY_SYMBOL=$
 ```
 
