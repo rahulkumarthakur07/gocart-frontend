@@ -2,61 +2,25 @@
 import Counter from "@/components/Counter";
 import OrderSummary from "@/components/OrderSummary";
 import PageTitle from "@/components/PageTitle";
+import Link from "@/components/Link";
 import Loading from "@/components/Loading";
 import ProductImage from "@/components/ProductImage";
-import { api } from "@/lib/api";
+import { issueText, useCartQuote } from "@/lib/cart-quote";
 import { formatMoney } from "@/lib/money";
-import { deleteItemFromCart, setCart } from "@/lib/features/cart/cartSlice";
+import { optionText } from "@/lib/options";
+import { deleteItemFromCart } from "@/lib/features/cart/cartSlice";
 import { Trash2Icon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-
-const issueText = {
-    unavailable: () => 'No longer available',
-    out_of_stock: () => 'Out of stock',
-    insufficient_stock: (item) => `Only ${item.availableQuantity} left`,
-};
+import { useDispatch } from "react-redux";
 
 export default function Cart() {
 
-    const { cartItems } = useSelector(state => state.cart);
     const dispatch = useDispatch();
 
-    const [quote, setQuote] = useState(null);
-    const [couponCode, setCouponCode] = useState('');
-    const [failed, setFailed] = useState(false);
-    const latest = useRef(0);
+    const { quote, failed, fetchQuote, applyCoupon, removeCoupon } = useCartQuote();
 
-    // The API prices the cart, so the total here is the total charged at checkout.
-    const fetchQuote = async (code = couponCode) => {
-        const request = ++latest.current;
-        const data = await api('/api/cart/quote', { method: 'POST', body: { cart: cartItems, couponCode: code } });
-        if (request !== latest.current) return data;
-        setQuote(data);
-        setFailed(false);
-        // Products that were deleted come back missing: drop them here too.
-        if (Object.keys(data.cart).length < Object.keys(cartItems).length) dispatch(setCart(data.cart));
-        return data;
+    const handleDeleteItemFromCart = (key) => {
+        dispatch(deleteItemFromCart({ key }))
     }
-
-    const applyCoupon = async (code) => {
-        const data = await fetchQuote(code);
-        if (data.couponError) throw new Error(data.couponError);
-        setCouponCode(code);
-    }
-
-    const removeCoupon = () => {
-        setCouponCode('');
-        fetchQuote('').catch(() => setFailed(true));
-    }
-
-    const handleDeleteItemFromCart = (productId) => {
-        dispatch(deleteItemFromCart({ productId }))
-    }
-
-    useEffect(() => {
-        fetchQuote().catch(() => setFailed(true));
-    }, [cartItems]);
 
     if (failed) return (
         <div className="min-h-[80vh] mx-6 flex items-center justify-center text-slate-400">
@@ -88,25 +52,25 @@ export default function Cart() {
                         <tbody>
                             {
                                 cartArray.map((item) => (
-                                    <tr key={item.id} className="space-x-2">
+                                    <tr key={item.key} className="space-x-2">
                                         <td className="flex gap-3 my-4">
-                                            <div className="flex gap-3 items-center justify-center bg-slate-100 size-18 rounded-md">
-                                                <ProductImage src={item.images[0]} className="h-14 w-auto" width={45} height={45} />
-                                            </div>
+                                            <Link href={`/product/${item.id}`} className="flex gap-3 items-center justify-center bg-slate-100 size-18 rounded-md">
+                                                <ProductImage src={item.variant?.image || item.images[0]} className="h-14 w-auto" width={45} height={45} />
+                                            </Link>
                                             <div>
-                                                <p className="max-sm:text-sm">{item.name}</p>
-                                                <p className="text-xs text-slate-500">{item.category}</p>
+                                                <Link href={`/product/${item.id}`} className="block max-sm:text-sm">{item.name}</Link>
+                                                <p className="text-xs text-slate-500">{optionText(item.variant) || item.category}</p>
                                                 <p>{formatMoney(item.price, item.currency)}{item.offer && <span className="ml-2 text-xs text-slate-400 line-through">{formatMoney(item.basePrice, item.currency)}</span>}</p>
                                                 {item.issue && <p className="text-xs text-red-500">{issueText[item.issue](item)}</p>}
-                                                {item.issue && <button onClick={() => handleDeleteItemFromCart(item.id)} className="md:hidden text-xs text-red-500">Remove</button>}
+                                                {item.issue && <button onClick={() => handleDeleteItemFromCart(item.key)} className="md:hidden text-xs text-red-500">Remove</button>}
                                             </div>
                                         </td>
                                         <td className="text-center">
-                                            <Counter productId={item.id} max={item.availableQuantity} />
+                                            <Counter itemKey={item.key} max={item.availableQuantity} />
                                         </td>
                                         <td className="text-center">{formatMoney(item.price * item.quantity, item.currency)}</td>
                                         <td className="text-center max-md:hidden">
-                                            <button onClick={() => handleDeleteItemFromCart(item.id)} className=" text-red-500 hover:bg-red-50 p-2.5 rounded-full active:scale-95 transition-all">
+                                            <button onClick={() => handleDeleteItemFromCart(item.key)} className=" text-red-500 hover:bg-red-50 p-2.5 rounded-full active:scale-95 transition-all">
                                                 <Trash2Icon size={18} />
                                             </button>
                                         </td>

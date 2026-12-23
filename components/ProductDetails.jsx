@@ -1,27 +1,26 @@
 'use client'
 
 import { addToCart } from "@/lib/features/cart/cartSlice";
-import { StarIcon, TagIcon, EarthIcon, CreditCardIcon, UserIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { StarIcon, TagIcon, TruckIcon, Undo2Icon, CreditCardIcon, UserIcon } from "lucide-react";
+import { useNavigate } from "@/lib/navigation";
 import Counter from "./Counter";
 import ProductImage from "./ProductImage";
+import { deliveryText } from "@/lib/delivery";
+import { returnText } from "@/lib/returns";
 import { formatMoney, offerLabel } from "@/lib/money";
-import { useDispatch, useSelector } from "react-redux";
+import { useProductOptions } from "@/lib/product-options";
+import { useDispatch } from "react-redux";
 
 const ProductDetails = ({ product }) => {
 
-    const productId = product.id;
-
-    const cart = useSelector(state => state.cart.cartItems);
     const dispatch = useDispatch();
 
-    const router = useRouter()
+    const navigate = useNavigate()
 
-    const [mainImage, setMainImage] = useState(product.images[0]);
+    const { colors, sizes, hasOptions, stockOf, colorId, color, pickColor, size, setSize, images, mainImage, setMainImage, needsSize, key, inCart, available, inStock } = useProductOptions(product);
 
     const addToCartHandler = () => {
-        dispatch(addToCart({ productId }))
+        dispatch(addToCart({ key }))
     }
 
     const averageRating = product.rating.length ? product.rating.reduce((acc, item) => acc + item.rating, 0) / product.rating.length : 0;
@@ -30,14 +29,14 @@ const ProductDetails = ({ product }) => {
         <div className="flex max-lg:flex-col gap-12">
             <div className="flex max-sm:flex-col-reverse gap-3">
                 <div className="flex sm:flex-col gap-3">
-                    {product.images.map((image, index) => (
-                        <div key={index} onClick={() => setMainImage(product.images[index])} className="bg-slate-100 flex items-center justify-center size-26 rounded-lg group cursor-pointer">
-                            <ProductImage src={image} className="group-hover:scale-103 group-active:scale-95 transition" width={45} height={45} />
+                    {images.map((image, index) => (
+                        <div key={index} onClick={() => setMainImage(image)} className="bg-slate-100 flex items-center justify-center size-26 rounded-lg group cursor-pointer">
+                            <ProductImage full src={image} className="group-hover:scale-103 group-active:scale-95 transition" width={45} height={45} />
                         </div>
                     ))}
                 </div>
                 <div className="flex justify-center items-center h-100 sm:size-113 bg-slate-100 rounded-lg ">
-                    <ProductImage src={mainImage} width={250} height={250} />
+                    <ProductImage full src={mainImage} width={250} height={250} />
                 </div>
             </div>
             <div className="flex-1">
@@ -61,27 +60,48 @@ const ProductDetails = ({ product }) => {
                 {product.offer && (
                     <p className="mt-2 text-sm text-green-600">{product.offer.name}: {offerLabel(product.offer, product.currency)}, was {formatMoney(product.basePrice, product.currency)}. Ends {new Date(product.offer.endsAt).toLocaleDateString()}</p>
                 )}
-                {!product.inStock ? (
-                    <p className="mt-2 text-sm text-slate-500">Out of stock</p>
-                ) : product.quantity <= 5 && (
-                    <p className="mt-2 text-sm text-slate-500">Only {product.quantity} left in stock</p>
+                {colors.length > 0 && (
+                    <div className="mt-6">
+                        <p className="text-sm text-slate-500">Color: <span className="font-medium text-slate-800">{color?.name}</span></p>
+                        <div className="mt-3 flex flex-wrap gap-3">
+                            {colors.map((item) => (
+                                <button key={item.id} type="button" title={item.name} aria-label={item.name} aria-pressed={item.id === colorId} onClick={() => pickColor(item)} style={{ backgroundColor: item.hex }} className={`size-8 rounded-full border border-slate-200 ring-offset-2 active:scale-95 transition ${item.id === colorId ? 'ring-2 ring-slate-800' : 'hover:ring-2 hover:ring-slate-300'}`} />
+                            ))}
+                        </div>
+                    </div>
+                )}
+                {sizes.length > 0 && (
+                    <div className="mt-6">
+                        <p className="text-sm text-slate-500">Size{size && <>: <span className="font-medium text-slate-800">{size}</span></>}</p>
+                        <div className="mt-3 flex flex-wrap gap-3">
+                            {sizes.map((item) => (
+                                <button key={item} type="button" aria-pressed={item === size} disabled={!stockOf(colorId, item)} onClick={() => setSize(item)} className={`px-5 py-2 rounded-lg text-xs sm:text-sm transition disabled:line-through disabled:opacity-50 disabled:cursor-not-allowed ${item === size ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500 enabled:hover:bg-slate-600 enabled:hover:text-white'}`}>{item}</button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                {!inStock ? (
+                    <p className="mt-2 text-sm text-slate-500">{hasOptions && product.inStock ? 'This option is out of stock' : 'Out of stock'}</p>
+                ) : !needsSize && available <= 5 && (
+                    <p className="mt-2 text-sm text-slate-500">Only {available} left in stock</p>
                 )}
                 <div className="flex items-end gap-5 mt-10">
                     {
-                        cart[productId] && (
+                        inCart && (
                             <div className="flex flex-col gap-3">
                                 <p className="text-lg text-slate-800 font-semibold">Quantity</p>
-                                <Counter productId={productId} max={product.quantity} />
+                                <Counter itemKey={key} max={available} />
                             </div>
                         )
                     }
-                    <button disabled={!product.inStock && !cart[productId]} onClick={() => !cart[productId] ? addToCartHandler() : router.push('/cart')} className="bg-slate-800 text-white px-10 py-3 text-sm font-medium rounded hover:bg-slate-900 active:scale-95 transition disabled:bg-slate-300 disabled:cursor-not-allowed disabled:active:scale-100">
-                        {cart[productId] ? 'View Cart' : product.inStock ? 'Add to Cart' : 'Out of Stock'}
+                    <button disabled={!inCart && (!inStock || needsSize)} onClick={() => !inCart ? addToCartHandler() : navigate('/cart')} className="bg-slate-800 text-white px-10 py-3 text-sm font-medium rounded hover:bg-slate-900 active:scale-95 transition disabled:bg-slate-300 disabled:cursor-not-allowed disabled:active:scale-100">
+                        {inCart ? 'View Cart' : !inStock ? 'Out of Stock' : needsSize ? 'Choose a Size' : 'Add to Cart'}
                     </button>
                 </div>
                 <hr className="border-gray-300 my-5" />
                 <div className="flex flex-col gap-4 text-slate-500">
-                    <p className="flex gap-3"> <EarthIcon className="text-slate-400" /> Free shipping worldwide </p>
+                    <p className="flex gap-3"> <TruckIcon className="text-slate-400" /> {deliveryText(product.store)} </p>
+                    <p className="flex gap-3"> <Undo2Icon className="text-slate-400" /> {returnText(product.store)} </p>
                     <p className="flex gap-3"> <CreditCardIcon className="text-slate-400" /> 100% Secured Payment </p>
                     <p className="flex gap-3"> <UserIcon className="text-slate-400" /> Trusted by top brands </p>
                 </div>

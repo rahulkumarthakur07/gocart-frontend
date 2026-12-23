@@ -2,13 +2,14 @@
 import AuthShell from '@/components/auth/AuthShell'
 import { api } from '@/lib/api'
 import { nextQuery } from '@/lib/auth-client'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/Link'
+import { useNavigate } from '@/lib/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import Required from '@/components/Required'
 
 export default function RegisterPage() {
-    const router = useRouter()
+    const navigate = useNavigate()
     const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
 
     const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -26,7 +27,7 @@ export default function RegisterPage() {
             })
             if (data.devOtp) toast.success(`Dev OTP: ${data.devOtp}`)
             toast.success('Check your email for the OTP')
-            router.push(`/verify-otp?email=${encodeURIComponent(data.email)}&purpose=VERIFY_EMAIL${nextQuery()}`)
+            navigate(`/verify-otp?email=${encodeURIComponent(data.email)}&purpose=VERIFY_EMAIL${nextQuery()}`)
         } catch (error) {
             toast.error(error.message)
             throw error
@@ -41,21 +42,22 @@ export default function RegisterPage() {
             panelText="Create an account to shop from multiple vendors and keep your orders in one place."
         >
             <form onSubmit={(e) => toast.promise(onSubmit(e), { loading: 'Creating account...' })} className="flex flex-col gap-3">
-                <p>Name</p>
+                <p>Name<Required /></p>
                 <input name="name" value={form.name} onChange={onChange} type="text" placeholder="Enter your name" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required />
 
-                <p>Email</p>
+                <p>Email<Required /></p>
                 <input name="email" value={form.email} onChange={onChange} type="email" placeholder="Enter your email" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required />
 
-                <p>Password</p>
+                <p>Password<Required /></p>
                 <input name="password" value={form.password} onChange={onChange} type="password" placeholder="Create a password" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required minLength={6} />
 
-                <p>Confirm password</p>
+                <p>Confirm password<Required /></p>
                 <input name="confirm" value={form.confirm} onChange={onChange} type="password" placeholder="Confirm your password" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required minLength={6} />
 
                 <button className="bg-slate-800 text-white px-12 py-2 rounded mt-6 active:scale-95 hover:bg-slate-900 transition w-fit">
                     Register
                 </button>
+                <p className="text-xs text-slate-400">By registering you agree to the <Link href="/terms" className="underline">terms</Link> and the <Link href="/privacy" className="underline">privacy policy</Link>.</p>
             </form>
 
             <p className="mt-8 text-sm">

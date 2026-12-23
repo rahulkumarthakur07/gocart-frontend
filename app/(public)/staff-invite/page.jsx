@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import Link from "@/components/Link"
+import { useNavigate } from "@/lib/navigation"
 import Avatar from "@/components/Avatar"
 import Loading from "@/components/Loading"
 import { api } from "@/lib/api"
@@ -11,7 +11,7 @@ import { permissionNames, roleNames } from "@/lib/permissions"
 
 export default function StaffInvite() {
 
-    const router = useRouter()
+    const navigate = useNavigate()
     const [user, setUser] = useState(undefined)
     const [invites, setInvites] = useState([])
     const [failed, setFailed] = useState(false)
@@ -32,7 +32,7 @@ export default function StaffInvite() {
         if (done) {
             await fetchCurrentUser().catch(() => {})
             window.dispatchEvent(new Event('gocart-auth'))
-            router.push('/store')
+            navigate('/store', { replace: true })
         }
         setSaving(false)
     }
@@ -73,7 +73,7 @@ export default function StaffInvite() {
                             <Avatar src={invite.store.logo} name={invite.store.name} size={44} />
                             <div>
                                 <p className="text-base font-medium text-slate-800">{invite.store.name}</p>
-                                <p>Role: {roleNames[invite.role]}</p>
+                                {invite.role && <p>Role: {roleNames[invite.role]}</p>}
                             </div>
                         </div>
                         <p className="mt-4">You will be able to:</p>

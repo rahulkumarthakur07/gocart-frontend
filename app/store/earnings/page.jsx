@@ -1,52 +1,76 @@
 'use client'
-import { useEffect, useState } from "react"
+import { useRef } from "react"
 import { CircleDollarSignIcon, PackageCheckIcon, ShoppingBagIcon, TruckIcon } from "lucide-react"
 import Loading from "@/components/Loading"
 import OtherCurrencyNote from "@/components/dashboard/OtherCurrencyNote"
+import RangePicker from "@/components/dashboard/RangePicker"
 import StatCards from "@/components/dashboard/StatCards"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TableCard from "@/components/dashboard/TableCard"
-import { api } from "@/lib/api"
 import { formatMoney } from "@/lib/money"
+import { paymentFilter, statusFilter } from "@/lib/filters"
+import { useList } from "@/lib/list"
+import { presets, rangeQuery, useRange } from "@/lib/range"
+
+// The totals and the table cover the same orders. All of them, unless dates are chosen.
+const options = { all: 'All time', ...presets }
 
 const columns = [
-    { label: 'Date' },
+    { label: 'Date', sort: 'created', desc: true },
     { label: 'Order ID', className: 'hidden lg:table-cell' },
-    { label: 'Payment', className: 'hidden md:table-cell' },
-    { label: 'Subtotal', className: 'hidden md:table-cell' },
+    { label: 'Payment', sort: 'payment', className: 'hidden md:table-cell' },
+    { label: 'Subtotal', sort: 'subtotal', desc: true, className: 'hidden md:table-cell' },
     { label: 'Discounts', className: 'hidden md:table-cell' },
-    { label: 'Total' },
-    { label: 'Status' },
+    { label: 'Delivery', className: 'hidden lg:table-cell' },
+    { label: 'Total', sort: 'total', desc: true },
+    { label: 'Status', sort: 'status' },
 ]
+// Cancelled orders are not in here.
+const filters = [{ ...statusFilter, options: statusFilter.options.filter(({ value }) => value !== 'CANCELLED') }, paymentFilter]
 
 export default function StoreEarnings() {
 
-    const [earnings, setEarnings] = useState(null)
-    const [failed, setFailed] = useState('')
+    const [range, setRange] = useRange('all', options)
+    const all = range?.range === 'all'
+    const list = useList(range && `/api/vendor/earnings${all ? '' : `?${rangeQuery(range)}`}`, { sort: 'created', dir: 'desc' })
+    const { data, failed } = list
+    // The dates the totals on the screen are for. Another page of the table keeps them.
+    const counted = useRef(null)
+    if (list.fresh) counted.current = rangeQuery(range)
+    const pick = (next) => {
+        setRange(next)
+        list.choose({})
+    }
 
-    useEffect(() => {
-        api('/api/vendor/earnings').then(setEarnings).catch((error) => setFailed(error.message))
-    }, [])
+    if (!range) return <Loading />
+    if (!data) return (
+        <div className="flex flex-col gap-6 text-slate-500">
+            <RangePicker range={range} onChange={pick} options={options} />
+            {failed ? <p className="py-20 text-center text-slate-400">{failed}</p> : <Loading />}
+        </div>
+    )
 
-    if (failed) return <p className="py-20 text-center text-slate-400">{failed}</p>
-    if (!earnings) return <Loading />
+    const earnings = data.totals
+    const current = counted.current === rangeQuery(range)
+    const amount = (value) => current ? formatMoney(value, earnings.currency) : '…'
 
     return (
         <div className="flex flex-col gap-6 text-slate-500">
+            <RangePicker range={range} onChange={pick} options={options} period={current ? earnings : null} />
             <StatCards cards={[
-                { title: 'Total Earnings', value: formatMoney(earnings.total, earnings.currency), icon: CircleDollarSignIcon },
-                { title: 'Delivered', value: formatMoney(earnings.delivered, earnings.currency), icon: PackageCheckIcon },
-                { title: 'In Progress', value: formatMoney(earnings.inProgress, earnings.currency), icon: TruckIcon },
-                { title: 'Delivered Orders', value: earnings.deliveredOrders, icon: ShoppingBagIcon },
+                { title: all ? 'Total Earnings' : 'Earnings', value: amount(earnings.total), icon: CircleDollarSignIcon },
+                { title: 'Delivered', value: amount(earnings.delivered), icon: PackageCheckIcon },
+                { title: 'In Progress', value: amount(earnings.inProgress), icon: TruckIcon },
+                { title: 'Delivered Orders', value: current ? earnings.deliveredOrders : '…', icon: ShoppingBagIcon },
             ]} />
-            <p className="text-sm">Order values after discounts. Cancelled orders are left out. Online payouts are not available yet, so this is not a record of money you have received.</p>
+            <p className="text-sm">Order values after discounts, with delivery charges and without refunds. Cancelled orders are left out. Online payouts are not available yet, so this is not a record of money you have received.</p>
             <OtherCurrencyNote count={earnings.otherCurrencyOrders} currency={earnings.currency} />
             <TableCard
-                items={earnings.orders}
+                list={list}
+                filters={filters}
                 noun="orders"
                 columns={columns}
-                empty="No orders found"
-                searchText={(order) => [order.id, order.paymentMethod, order.status.replaceAll('_', ' ')].join(' ')}
+                empty={all ? 'No orders found' : 'No orders in this period'}
                 renderRow={(order) => {
                     const discount = order.offerDiscount + order.couponDiscount
                     return (
@@ -56,7 +80,8 @@ export default function StoreEarnings() {
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{order.paymentMethod}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{formatMoney(order.subtotal, order.currency)}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{discount > 0 ? `-${formatMoney(discount, order.currency)}` : '—'}</td>
-                            <td className="px-4 py-3 font-medium text-slate-800">{formatMoney(order.total, order.currency)}</td>
+                            <td className="hidden lg:table-cell px-4 py-3 text-slate-600">{order.deliveryFee > 0 ? formatMoney(order.deliveryFee, order.currency) : '—'}</td>
+                            <td className="px-4 py-3 font-medium text-slate-800">{formatMoney(order.total, order.currency)}{order.refunded > 0 && <p className="text-xs font-normal text-slate-400">-{formatMoney(order.refunded, order.currency)} refunded</p>}</td>
                             <td className="px-4 py-3"><StatusPill value={order.status} /></td>
                         </tr>
                     )

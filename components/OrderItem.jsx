@@ -3,11 +3,20 @@ import { DotIcon } from "lucide-react";
 import { useSelector } from "react-redux";
 import Rating from "./Rating";
 import { useState } from "react";
+import OrderReturns from "./OrderReturns";
 import RatingModal from "./RatingModal";
 import ProductImage from "./ProductImage";
 import { formatMoney } from "@/lib/money";
+import { optionText } from "@/lib/options";
 
-const OrderItem = ({ order, onCancel }) => {
+const Tracking = ({ order: { courier, trackingNumber, trackingUrl }, className }) => (courier || trackingNumber || trackingUrl) && (
+    <div className={`text-xs ${className}`}>
+        {(courier || trackingNumber) && <p className="break-words">{[courier, trackingNumber].filter(Boolean).join(': ')}</p>}
+        {trackingUrl && <a href={trackingUrl} target="_blank" rel="noopener noreferrer" className="text-green-600 hover:underline">Track parcel</a>}
+    </div>
+)
+
+const OrderItem = ({ order, onCancel, onChange }) => {
 
     const [ratingModal, setRatingModal] = useState(null);
 
@@ -23,21 +32,22 @@ const OrderItem = ({ order, onCancel }) => {
                                 <div className="w-20 aspect-square bg-slate-100 flex items-center justify-center rounded-md">
                                     <ProductImage
                                         className="h-14 w-auto"
-                                        src={item.product.images[0]}
+                                        src={item.image || item.product.images[0]}
                                         width={50}
                                         height={50}
                                     />
                                 </div>
                                 <div className="flex flex-col justify-center text-sm">
                                     <p className="font-medium text-slate-600 text-base">{item.product.name}</p>
+                                    {optionText(item) && <p>{optionText(item)}</p>}
                                     <p>{formatMoney(item.price, order.currency)} Qty : {item.quantity} </p>
                                     <p className="mb-1">{new Date(order.createdAt).toDateString()}</p>
                                     <div>
                                         {ratings.find(rating => order.id === rating.orderId && item.product.id === rating.productId)
                                             ? <Rating value={ratings.find(rating => order.id === rating.orderId && item.product.id === rating.productId).rating} />
-                                            : <button onClick={() => setRatingModal({ orderId: order.id, productId: item.product.id })} className={`text-green-500 hover:bg-green-50 transition ${order.status !== "DELIVERED" && 'hidden'}`}>Rate Product</button>
+                                            : <button onClick={() => setRatingModal({ orderId: order.id, productId: item.product.id, itemId: item.id })} className={`text-green-500 hover:bg-green-50 transition ${order.status !== "DELIVERED" && 'hidden'}`}>Rate Product</button>
                                         }</div>
-                                    {ratingModal?.productId === item.product.id && <RatingModal ratingModal={ratingModal} setRatingModal={setRatingModal} />}
+                                    {ratingModal?.itemId === item.id && <RatingModal ratingModal={ratingModal} setRatingModal={setRatingModal} />}
                                 </div>
                             </div>
                         ))}
@@ -46,6 +56,7 @@ const OrderItem = ({ order, onCancel }) => {
 
                 <td className="text-center max-md:hidden">
                     <p>{formatMoney(order.total, order.currency)}</p>
+                    {order.deliveryFee > 0 && <p className="text-xs">incl. {formatMoney(order.deliveryFee, order.currency)} delivery</p>}
                     {order.offerDiscount + order.couponDiscount > 0 && <p className="text-xs text-green-600">You saved {formatMoney(order.offerDiscount + order.couponDiscount, order.currency)}</p>}
                 </td>
 
@@ -67,6 +78,8 @@ const OrderItem = ({ order, onCancel }) => {
                         <DotIcon size={10} className="scale-250" />
                         {order.status.split('_').join(' ').toLowerCase()}
                     </div>
+                    <Tracking order={order} className="text-center" />
+                    <OrderReturns order={order} onChange={onChange} />
                     {order.status === 'ORDER_PLACED' && <button onClick={() => onCancel(order)} className="w-full text-center text-red-500 hover:text-red-800 transition">Cancel order</button>}
                 </td>
             </tr>
@@ -77,7 +90,7 @@ const OrderItem = ({ order, onCancel }) => {
                     <p>{order.address.city}, {order.address.state}, {order.address.zip}, {order.address.country}</p>
                     <p>{order.address.phone}</p>
                     <br />
-                    <p className="font-medium text-slate-600">Total: {formatMoney(order.total, order.currency)}</p>
+                    <p className="font-medium text-slate-600">Total: {formatMoney(order.total, order.currency)}{order.deliveryFee > 0 && `, incl. ${formatMoney(order.deliveryFee, order.currency)} delivery`}</p>
                     <br />
                     <div className="flex items-center">
                         <span className='text-center mx-auto px-6 py-1.5 rounded bg-green-100 text-green-700' >
@@ -85,6 +98,8 @@ const OrderItem = ({ order, onCancel }) => {
                         </span>
                         {order.status === 'ORDER_PLACED' && <button onClick={() => onCancel(order)} className="mx-auto text-red-500">Cancel order</button>}
                     </div>
+                    <Tracking order={order} className="mt-3 text-center" />
+                    <OrderReturns order={order} onChange={onChange} className="mt-3" />
                 </td>
             </tr>
             <tr>

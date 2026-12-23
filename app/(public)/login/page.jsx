@@ -2,13 +2,14 @@
 import AuthShell from '@/components/auth/AuthShell'
 import { api } from '@/lib/api'
 import { nextQuery, redirectAfterAuth, saveSession } from '@/lib/auth-client'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@/components/Link'
+import { useNavigate } from '@/lib/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import Required from '@/components/Required'
 
 export default function LoginPage() {
-    const router = useRouter()
+    const navigate = useNavigate()
     const [form, setForm] = useState({ email: '', password: '' })
     const [showPassword, setShowPassword] = useState(false)
 
@@ -20,11 +21,11 @@ export default function LoginPage() {
             const data = await api('/api/auth/login', { method: 'POST', body: form })
             saveSession(data)
             toast.success('Welcome back')
-            redirectAfterAuth(data.user, router)
+            redirectAfterAuth(data.user, navigate)
         } catch (error) {
             if (error.data?.needsVerification) {
                 if (error.data.devOtp) toast.success(`Dev OTP: ${error.data.devOtp}`)
-                router.push(`/verify-otp?email=${encodeURIComponent(form.email)}&purpose=VERIFY_EMAIL${nextQuery()}`)
+                navigate(`/verify-otp?email=${encodeURIComponent(form.email)}&purpose=VERIFY_EMAIL${nextQuery()}`)
                 return
             }
             toast.error(error.message)
@@ -39,11 +40,11 @@ export default function LoginPage() {
             subtitle="Enter your email and password to continue shopping, selling, or managing the marketplace."
         >
             <form onSubmit={(e) => toast.promise(onSubmit(e), { loading: 'Signing in...' })} className="flex flex-col gap-3">
-                <p>Email</p>
+                <p>Email<Required /></p>
                 <input name="email" value={form.email} onChange={onChange} type="email" placeholder="Enter your email" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required />
 
                 <div className="flex items-center justify-between mt-2">
-                    <p>Password</p>
+                    <p>Password<Required /></p>
                     <Link href="/forgot-password" className="text-sm text-green-500">Forgot password?</Link>
                 </div>
                 <input name="password" value={form.password} onChange={onChange} type={showPassword ? 'text' : 'password'} placeholder="Enter your password" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required />

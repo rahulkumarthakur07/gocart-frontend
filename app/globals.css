@@ -1,5 +1,38 @@
 @import "tailwindcss";
 
+/* The Playful store theme (components/site/PlayfulSite.jsx). */
+@theme {
+    --color-play-ink: #1d1b2b;
+    --color-play-violet: #6a4df5;
+    --color-play-cream: #fbf7ec;
+    --color-play-yellow: #ffe28c;
+    --color-play-lilac: #c9b6fc;
+    --color-play-mint: #bdebd3;
+    --color-play-peach: #ffc8a8;
+    --color-play-pink: #ffb8d9;
+    --color-play-mist: #e3ddf6;
+}
+
+/* The Loom store theme (components/site/LoomSite.jsx). The store's cloth sets the variables,
+   see lib/weave.js. */
+@theme inline {
+    --color-loom-cloth: var(--loom-cloth, #12382f);
+    --color-loom-accent: var(--loom-accent, #c22c45);
+    --color-loom-thread: var(--loom-thread, #f2b134);
+    --color-loom-pale: var(--loom-pale, #d3e4de);
+    --color-loom-paper: var(--loom-paper, #f5f8f6);
+}
+
+/* The pattern is pulled into view once, like cloth from a roll. */
+@keyframes loom-unroll {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
 @layer components {
     @keyframes marqueeScroll {
         0% {
@@ -19,4 +52,60 @@
 
 .no-scrollbar::-webkit-scrollbar {
     display: none;
+}
+
+/* The tour of the seller's dashboard (components/store/StoreTour.jsx), over driver.js. */
+.driver-popover.store-tour {
+    font-family: inherit;
+    max-width: min(20rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    color: var(--color-slate-600);
+    box-shadow: 0 10px 30px rgb(15 23 42 / 0.18);
+}
+
+.store-tour .driver-popover-title {
+    padding-right: 1.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-slate-800);
+    overflow-wrap: anywhere;
+}
+
+.store-tour .driver-popover-description {
+    overflow-wrap: anywhere;
+}
+
+.store-tour .driver-popover-close-btn {
+    top: 0.5rem;
+    right: 0.5rem;
+    color: var(--color-slate-400);
+}
+
+.store-tour .driver-popover-footer-btn {
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-slate-600);
+    text-shadow: none;
+}
+
+.store-tour .driver-popover-footer-btn:is(:hover, :focus-visible) {
+    background: var(--color-slate-100);
+}
+
+.store-tour .driver-popover-next-btn {
+    background: #000;
+    font-weight: 500;
+    color: #fff;
+}
+
+.store-tour .driver-popover-next-btn:is(:hover, :focus-visible) {
+    background: var(--color-slate-800);
+}
+
+.store-tour .driver-popover-footer-btn:focus-visible {
+    outline: 2px solid var(--color-green-500);
+    outline-offset: 2px;
 }

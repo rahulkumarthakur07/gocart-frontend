@@ -3,16 +3,28 @@ import React, { useState } from 'react'
 import AddressModal from './AddressModal';
 import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from '@/lib/navigation';
 import { api } from '@/lib/api';
 import { getToken } from '@/lib/auth-client';
 import { clearCart } from '@/lib/features/cart/cartSlice';
-import { fetchProducts } from '@/lib/features/product/productSlice';
+import { productsChanged } from '@/lib/features/product/productSlice';
 import { formatMoney } from '@/lib/money';
+import Required from '@/components/Required';
 
-const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
+// The classes of the marketplace. A themed store passes its own, with `address` for the form.
+const marketplace = {
+    box: 'lg:max-w-[340px] bg-slate-50/30 border border-slate-200 rounded-xl',
+    heading: 'text-xl font-medium text-slate-600',
+    select: 'border border-slate-400 p-2 rounded',
+    coupon: 'border border-slate-400 p-1.5 rounded',
+    apply: 'bg-slate-600 px-3 rounded hover:bg-slate-800',
+    button: 'bg-slate-700 py-2.5 rounded hover:bg-slate-900',
+}
 
-    const router = useRouter();
+// cartPath is where a shopper comes back to after signing in.
+const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh, cartPath = '/cart', look = marketplace }) => {
+
+    const navigate = useNavigate();
     const dispatch = useDispatch();
 
     const addressList = useSelector(state => state.address.list);
@@ -26,6 +38,9 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
     // Stores with different currencies are added up one by one: there is no combined total.
     const mixed = quote.stores.length > 1 && !quote.currency;
     const parts = mixed ? quote.stores : [quote];
+    // How much more to buy for free delivery, for each store that offers it.
+    const almostFree = quote.stores.filter((store) => store.deliveryFee > 0 && store.freeDeliveryFrom)
+        .map((store) => ({ ...store, missing: store.freeDeliveryFrom - (store.total - store.deliveryFee) }));
 
     const handleCouponCode = async (event) => {
         event.preventDefault();
@@ -35,12 +50,12 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
     }
 
     const openAddressModal = () => {
-        if (!getToken()) return router.push('/login?next=/cart');
+        if (!getToken()) return navigate(`/login?next=${cartPath}`);
         setShowAddressModal(true);
     }
 
     const handlePlaceOrder = async () => {
-        if (!getToken()) return router.push('/login?next=/cart');
+        if (!getToken()) return navigate(`/login?next=${cartPath}`);
         if (!selectedAddress) return toast.error('Select a delivery address');
         if (!quote.canCheckout) return toast.error('Some items are not available. Update your cart first.');
 
@@ -58,11 +73,12 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
             });
             toast.success(storeCount > 1 ? `Order placed with ${storeCount} stores` : 'Order placed', { id: pending });
             dispatch(clearCart());
-            dispatch(fetchProducts());
-            router.push('/orders');
+            dispatch(productsChanged());
+            // The cart is empty now: "back" skips it.
+            navigate('/orders', { replace: true });
         } catch (error) {
             toast.error(error.message, { id: pending });
-            if (error.status === 401) router.push('/login?next=/cart');
+            if (error.status === 401) navigate(`/login?next=${cartPath}`);
             // Stock or a price changed: show the shopper the current cart.
             else refresh().catch(() => {});
             setPlacing(false);
@@ -70,8 +86,8 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
     }
 
     return (
-        <div className='w-full max-w-lg lg:max-w-[340px] bg-slate-50/30 border border-slate-200 text-slate-500 text-sm rounded-xl p-7'>
-            <h2 className='text-xl font-medium text-slate-600'>Payment Summary</h2>
+        <div className={`w-full max-w-lg text-slate-500 text-sm p-7 ${look.box}`}>
+            <h2 className={look.heading}>Payment Summary</h2>
             <p className='text-slate-400 text-xs my-4'>Payment Method</p>
             <div className='flex gap-2 items-center'>
                 <input type="radio" id="COD" onChange={() => setPaymentMethod('COD')} checked={paymentMethod === 'COD'} className='accent-gray-500' />
@@ -82,7 +98,7 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
                 <label htmlFor="STRIPE" className='text-slate-400'>Stripe Payment (coming soon)</label>
             </div>
             <div className='my-4 py-4 border-y border-slate-200 text-slate-400'>
-                <p>Address</p>
+                <p>Address<Required /></p>
                 {
                     selectedAddress ? (
                         <div className='flex gap-2 items-center'>
@@ -93,7 +109,7 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
                         <div>
                             {
                                 addressList.length > 0 && (
-                                    <select className='border border-slate-400 p-2 w-full my-3 outline-none rounded' onChange={(e) => setSelectedAddress(addressList[e.target.value])} >
+                                    <select className={`w-full my-3 outline-none ${look.select}`} onChange={(e) => setSelectedAddress(addressList[e.target.value])} >
                                         <option value="">Select Address</option>
                                         {
                                             addressList.map((address, index) => (
@@ -116,23 +132,24 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
                             <div className='flex flex-col gap-1 text-slate-400'>
                                 <p>Subtotal:</p>
                                 {part.offerDiscount > 0 && <p>Offers:</p>}
-                                <p>Shipping:</p>
                                 {coupon && <p>Coupon:</p>}
+                                <p>Delivery:</p>
                             </div>
                             <div className='flex flex-col gap-1 font-medium text-right'>
                                 <p>{formatMoney(part.subtotal, part.currency)}</p>
                                 {part.offerDiscount > 0 && <p>-{formatMoney(part.offerDiscount, part.currency)}</p>}
-                                <p>Free</p>
                                 {coupon && <p>-{formatMoney(part.couponDiscount, part.currency)}</p>}
+                                <p>{part.deliveryFee > 0 ? formatMoney(part.deliveryFee, part.currency) : 'Free'}</p>
                             </div>
                         </div>
                     </div>
                 ))}
+                {almostFree.map((store) => <p key={store.id} className='mt-2 text-xs text-green-600'>Add {formatMoney(store.missing, store.currency)} more{quote.storeCount > 1 && ` from ${store.name}`} for free delivery.</p>)}
                 {
                     !coupon ? (
                         <form onSubmit={e => toast.promise(handleCouponCode(e), { loading: 'Checking Coupon...', success: 'Coupon applied', error: (error) => error.message })} className='flex justify-center gap-3 mt-3'>
-                            <input onChange={(e) => setCouponCodeInput(e.target.value)} value={couponCodeInput} type="text" placeholder='Coupon Code' className='border border-slate-400 p-1.5 rounded w-full outline-none' />
-                            <button className='bg-slate-600 text-white px-3 rounded hover:bg-slate-800 active:scale-95 transition-all'>Apply</button>
+                            <input onChange={(e) => setCouponCodeInput(e.target.value)} value={couponCodeInput} type="text" placeholder='Coupon Code' className={`w-full outline-none ${look.coupon}`} />
+                            <button className={`text-white active:scale-95 transition-all ${look.apply}`}>Apply</button>
                         </form>
                     ) : (
                         <div className='w-full flex items-center justify-center gap-2 text-xs mt-2'>
@@ -153,9 +170,9 @@ const OrderSummary = ({ quote, applyCoupon, removeCoupon, refresh }) => {
             </div>
             {mixed && <p className='pb-3 text-xs text-slate-400'>These stores use different currencies, so each one has its own total.</p>}
             {quote.storeCount > 1 && <p className='pb-3 text-xs text-slate-400'>Ships as {quote.storeCount} orders, one from each store.</p>}
-            <button disabled={placing} onClick={handlePlaceOrder} className='w-full bg-slate-700 text-white py-2.5 rounded hover:bg-slate-900 active:scale-95 transition-all disabled:opacity-60'>Place Order</button>
+            <button disabled={placing} onClick={handlePlaceOrder} className={`w-full text-white active:scale-95 transition-all disabled:opacity-60 ${look.button}`}>Place Order</button>
 
-            {showAddressModal && <AddressModal setShowAddressModal={setShowAddressModal} onAdded={setSelectedAddress} />}
+            {showAddressModal && <AddressModal setShowAddressModal={setShowAddressModal} onAdded={setSelectedAddress} look={look.address} />}
 
         </div>
     )

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { MessageSquareIcon, StarIcon } from "lucide-react"
 import Avatar from "@/components/Avatar"
 import Loading from "@/components/Loading"
@@ -8,30 +8,27 @@ import Rating from "@/components/Rating"
 import StatCards from "@/components/dashboard/StatCards"
 import TableCard from "@/components/dashboard/TableCard"
 import { api } from "@/lib/api"
+import { dateFilter, ratingFilter } from "@/lib/filters"
+import { useList } from "@/lib/list"
 import { notify } from "@/lib/notify"
 import { can } from "@/lib/permissions"
 
 const columns = [
-    { label: 'Product' },
-    { label: 'Review' },
-    { label: 'Customer', className: 'hidden md:table-cell' },
-    { label: 'Date', className: 'hidden md:table-cell' },
+    { label: 'Product', sort: 'product' },
+    { label: 'Review', sort: 'rating', desc: true },
+    { label: 'Customer', sort: 'customer', className: 'hidden md:table-cell' },
+    { label: 'Date', sort: 'created', desc: true, className: 'hidden md:table-cell' },
 ]
 
 export default function StoreReviews() {
 
-    const [reviews, setReviews] = useState(null)
-    const [failed, setFailed] = useState('')
+    const list = useList('/api/vendor/reviews', { sort: 'created', dir: 'desc' })
+    const { data, failed } = list
     // The reply being written: { id, text }, or null.
     const [draft, setDraft] = useState(null)
     const [saving, setSaving] = useState(false)
 
-    useEffect(() => {
-        api('/api/vendor/reviews').then(setReviews).catch((error) => setFailed(error.message))
-    }, [])
-
-    if (failed) return <p className="py-20 text-center text-slate-400">{failed}</p>
-    if (!reviews) return <Loading />
+    if (!data) return failed ? <p className="py-20 text-center text-slate-400">{failed}</p> : <Loading />
 
     const saveReply = async (id, reply) => {
         setSaving(true)
@@ -40,25 +37,29 @@ export default function StoreReviews() {
             'Saving reply...', reply ? 'Reply saved' : 'Reply removed',
         )
         setSaving(false)
-        if (!saved) return
-        setReviews((current) => current.map((review) => review.id === saved.id ? saved : review))
-        setDraft(null)
+        if (saved) setDraft(null)
     }
 
-    const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    const { average, reviews, products } = data
+    const filters = [
+        ratingFilter,
+        { name: 'reply', label: 'Any reply', options: [{ value: 'no', label: 'Not replied' }, { value: 'yes', label: 'Replied' }] },
+        ...(products.length > 1 ? [{ name: 'product', label: 'Any product', options: products.map(({ id, name }) => ({ value: id, label: name })) }] : []),
+        dateFilter,
+    ]
 
     return (
         <div className="flex flex-col gap-6">
             <StatCards cards={[
-                { title: 'Average Rating', value: reviews.length ? `${average.toFixed(1)} / 5` : '—', icon: StarIcon },
-                { title: 'Total Reviews', value: reviews.length, icon: MessageSquareIcon },
+                { title: 'Average Rating', value: reviews ? `${average.toFixed(1)} / 5` : '—', icon: StarIcon },
+                { title: 'Total Reviews', value: reviews, icon: MessageSquareIcon },
             ]} />
             <TableCard
-                items={reviews}
+                list={list}
                 noun="reviews"
                 columns={columns}
-                empty="No reviews found"
-                searchText={(review) => [review.product.name, review.user.name, review.review].join(' ')}
+                empty="No reviews yet"
+                filters={filters}
                 renderRow={(review) => (
                     <tr key={review.id} className="border-t border-slate-100 hover:bg-slate-50/70">
                         <td className="px-4 py-3">
@@ -72,7 +73,7 @@ export default function StoreReviews() {
                             <p className="mt-1 max-w-md break-words text-slate-600">{review.review}</p>
                             {draft?.id === review.id ? (
                                 <form onSubmit={(e) => { e.preventDefault(); saveReply(review.id, draft.text) }} className="mt-3 max-w-md">
-                                    <textarea aria-label="Your reply" autoFocus rows={3} maxLength={1000} placeholder="Shoppers can read your reply" value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-green-400" required />
+                                    <textarea aria-label="Your reply" autoFocus rows={3} maxLength={1000} placeholder="Shoppers can read your reply *" value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-green-400" required />
                                     <div className="mt-2 flex gap-2">
                                         <button disabled={saving} className="rounded-lg bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60">Save</button>
                                         <button type="button" onClick={() => setDraft(null)} className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200">Cancel</button>

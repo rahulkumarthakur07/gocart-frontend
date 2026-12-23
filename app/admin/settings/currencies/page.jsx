@@ -9,19 +9,21 @@ import TableCard from "@/components/dashboard/TableCard"
 import { api } from "@/lib/api"
 import { fetchCurrencies } from "@/lib/features/currency/currencySlice"
 import { notify } from "@/lib/notify"
+import Required from "@/components/Required"
 
 const field = "mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-green-400 disabled:bg-slate-50 disabled:text-slate-400"
 const rowButton = "whitespace-nowrap rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200"
 const columns = [
-    { label: 'Code' },
-    { label: 'Name', className: 'hidden md:table-cell' },
+    { label: 'Code', sort: (currency) => currency.code },
+    { label: 'Name', className: 'hidden md:table-cell', sort: (currency) => currency.name },
     { label: 'Symbol' },
     { label: 'Decimals', className: 'hidden md:table-cell' },
-    { label: 'Stores', className: 'hidden md:table-cell' },
+    { label: 'Stores', className: 'hidden md:table-cell', sort: (currency) => currency.stores, desc: true },
     { label: 'Default', className: 'hidden md:table-cell' },
     { label: 'Status' },
     { label: 'Action' },
 ]
+const filters = [{ label: 'Any status', options: [{ label: 'Active', test: (currency) => currency.isActive }, { label: 'Inactive', test: (currency) => !currency.isActive }] }]
 const newCurrency = { code: '', name: '', symbol: '', decimalPlaces: 2, locale: 'en-US', isActive: true, isDefault: false }
 const isUsed = (currency) => currency.stores > 0 || currency.orders > 0
 
@@ -94,10 +96,10 @@ export default function AdminCurrencies() {
                 <h2 className="text-base font-medium text-slate-800">{editing ? `Edit ${editing.code}` : 'Add Currency'}</h2>
                 <p className="mt-1">Store owners choose one of the active currencies. Amounts are never converted.</p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                    <label>Code<input name="code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="NPR" pattern="[A-Z]{3}" title="Three letters, like USD" maxLength={3} disabled={Boolean(editing) && isUsed(editing)} className={field} required /></label>
-                    <label>Name<input name="name" value={form.name} onChange={onChange} placeholder="Nepalese Rupee" maxLength={60} className={field} required /></label>
-                    <label>Symbol<input name="symbol" value={form.symbol} onChange={onChange} placeholder="Rs" maxLength={8} className={field} required /></label>
-                    <label>Decimal places<input type="number" name="decimalPlaces" min="0" max="4" step="1" value={form.decimalPlaces} onChange={onChange} className={field} required /></label>
+                    <label>Code{!(editing && isUsed(editing)) && <Required />}<input name="code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="NPR" pattern="[A-Z]{3}" title="Three letters, like USD" maxLength={3} disabled={Boolean(editing) && isUsed(editing)} className={field} required /></label>
+                    <label>Name<Required /><input name="name" value={form.name} onChange={onChange} placeholder="Nepalese Rupee" maxLength={60} className={field} required /></label>
+                    <label>Symbol<Required /><input name="symbol" value={form.symbol} onChange={onChange} placeholder="Rs" maxLength={8} className={field} required /></label>
+                    <label>Decimal places<Required /><input type="number" name="decimalPlaces" min="0" max="4" step="1" value={form.decimalPlaces} onChange={onChange} className={field} required /></label>
                     <label>Number format<input name="locale" value={form.locale} onChange={onChange} placeholder="en-US" maxLength={35} className={field} /></label>
                 </div>
                 {editing && isUsed(editing) && <p className="mt-2 text-xs text-slate-400">The code cannot change because a store or an order uses it. Past orders keep the symbol they were placed with.</p>}
@@ -115,6 +117,7 @@ export default function AdminCurrencies() {
                 items={currencies}
                 noun="currencies"
                 columns={columns}
+                filters={filters}
                 empty="No currencies yet"
                 searchText={(currency) => [currency.code, currency.name, currency.symbol].join(' ')}
                 renderRow={(currency) => (

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import OrderItem from "@/components/OrderItem";
 import Loading from "@/components/Loading";
 import { api } from "@/lib/api";
-import { fetchProducts } from "@/lib/features/product/productSlice";
+import { productsChanged } from "@/lib/features/product/productSlice";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 
@@ -21,12 +21,14 @@ export default function Orders() {
             .finally(() => setLoading(false));
     }, []);
 
+    const replace = (updated) => setOrders((current) => current.map((item) => item.id === updated.id ? updated : item));
+
     const cancelOrder = async (order) => {
         if (!confirm('Cancel this order?')) return;
         try {
             const updated = await api(`/api/orders/${order.id}/cancel`, { method: 'PATCH' });
-            setOrders((current) => current.map((item) => item.id === updated.id ? updated : item));
-            dispatch(fetchProducts());
+            replace(updated);
+            dispatch(productsChanged());
             toast.success('Order cancelled');
         } catch (error) {
             toast.error(error.message);
@@ -53,7 +55,7 @@ export default function Orders() {
                             </thead>
                             <tbody>
                                 {orders.map((order) => (
-                                    <OrderItem order={order} key={order.id} onCancel={cancelOrder} />
+                                    <OrderItem order={order} key={order.id} onCancel={cancelOrder} onChange={replace} />
                                 ))}
                             </tbody>
                         </table>

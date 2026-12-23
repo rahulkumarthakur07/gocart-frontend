@@ -1,12 +1,17 @@
 'use client'
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
+import dynamic from "next/dynamic"
 import Loading from "../Loading"
-import Link from "next/link"
-import { ArrowRightIcon, CircleDollarSignIcon, CircleUserIcon, CreditCardIcon, HomeIcon, LayoutListIcon, PackageIcon, PlugIcon, SquarePenIcon, StarIcon, StoreIcon, TagIcon, TruckIcon, UserCogIcon, UsersIcon } from "lucide-react"
+import Link from "@/components/Link"
+import { ArrowRightIcon, ChartNoAxesColumnIcon, CircleDollarSignIcon, CircleUserIcon, CreditCardIcon, HomeIcon, LayoutListIcon, LayoutTemplateIcon, PackageIcon, PlugIcon, ShapesIcon, SquarePenIcon, StarIcon, StoreIcon, TagIcon, TruckIcon, Undo2Icon, UserCogIcon, UsersIcon } from "lucide-react"
 import DashboardShell, { isActive } from "../dashboard/DashboardShell"
-import { fetchCurrentUser, getStoredUser } from "@/lib/auth-client"
+import { fetchCurrentUser, getStoredUser, getToken, loginPath } from "@/lib/auth-client"
 import { isStaff, permissionNames } from "@/lib/permissions"
+import { isOpen, onTrial, trialEnd, trialLeft } from "@/lib/store-status"
+import { useTour } from "@/lib/tour"
 import { usePathname, useRouter } from "next/navigation"
+
+const StoreTour = dynamic(() => import("./StoreTour"), { ssr: false })
 
 // `needs` lists the permissions that open a page to staff; any one is enough. Without it
 // the page is for the owner only.
@@ -14,16 +19,20 @@ const storeLinks = [
     { name: 'Dashboard', href: '/store', needs: Object.keys(permissionNames), icon: HomeIcon },
     { name: 'My Store', href: '/store/settings', icon: StoreIcon },
     { name: 'Products', href: '/store/manage-product', paths: ['/store/add-product'], needs: ['products.read'], icon: SquarePenIcon, group: 'Catalog' },
+    { name: 'Categories', href: '/store/categories', paths: ['/store/categories/'], needs: ['products.read'], icon: ShapesIcon, group: 'Catalog' },
     { name: 'Inventory', href: '/store/inventory', paths: ['/store/inventory/'], needs: ['inventory.read'], icon: PackageIcon, group: 'Catalog' },
     { name: 'Orders', href: '/store/orders', needs: ['orders.read'], icon: LayoutListIcon, group: 'Sales' },
     { name: 'Shipping', href: '/store/shipping', needs: ['shipping.write', 'orders.write'], icon: TruckIcon, group: 'Sales' },
+    { name: 'Returns', href: '/store/returns', needs: ['orders.read'], icon: Undo2Icon, group: 'Sales' },
     { name: 'Customers', href: '/store/customers', needs: ['customers.read'], icon: UsersIcon, group: 'Sales' },
+    { name: 'Analytics', href: '/store/analytics', needs: ['orders.read'], icon: ChartNoAxesColumnIcon, group: 'Growth' },
     { name: 'Offers', href: '/store/offers', icon: TagIcon, group: 'Growth' },
     { name: 'Reviews', href: '/store/reviews', needs: ['reviews.read'], icon: StarIcon, group: 'Growth' },
     { name: 'Earnings', href: '/store/earnings', icon: CircleDollarSignIcon, group: 'Growth' },
+    { name: 'Template', href: '/store/template', paths: ['/store/template/'], icon: LayoutTemplateIcon, group: 'Account' },
     { name: 'Subscription', href: '/store/billing', icon: CreditCardIcon, group: 'Account' },
     { name: 'Staff', href: '/store/staff', icon: UserCogIcon, group: 'Account' },
-    { name: 'Integrations', href: '/store/integrations', icon: PlugIcon, group: 'Account' },
+    { name: 'Integrations', href: '/store/integrations', paths: ['/store/integrations/'], icon: PlugIcon, group: 'Account' },
 ]
 const profileLink = { name: 'Profile', href: '/profile', icon: CircleUserIcon, group: 'Account' }
 
@@ -34,7 +43,7 @@ const staffLinks = (staff) => [
 
 const blockedMessage = (store) => {
     if (!store) return 'You do not have a store yet'
-    if (store.status === 'pending') return 'Your store is waiting for admin approval'
+    if (store.status === 'pending') return store.trialEndsAt ? 'Your trial has ended. Your store is offline until an admin approves it' : 'Your store is waiting for admin approval'
     if (store.status === 'rejected') return 'Your store application was rejected'
     return 'Your store has been disabled by an admin'
 }
@@ -43,18 +52,30 @@ const StoreLayout = ({ children }) => {
 
     const router = useRouter()
     const pathname = usePathname()
+    const tour = useTour()
     const [failed, setFailed] = useState(false)
     const [loading, setLoading] = useState(true)
     const [storeInfo, setStoreInfo] = useState(null)
     // The signed-in user, when they work here without owning the store.
     const [staffUser, setStaffUser] = useState(null)
 
+    const show = (user) => {
+        setStoreInfo(isStaff(user) ? user.staff.store : user.store)
+        setStaffUser(isStaff(user) ? user : null)
+    }
+
     const fetchIsSeller = async () => {
+        // Starts with what is known from the last page, so the dashboard does not wait for
+        // this check. The API checks every request by itself.
+        const known = getToken() && getStoredUser()
+        if (isOpen(known?.store || known?.staff?.store)) {
+            show(known)
+            setLoading(false)
+        }
         try {
             const user = await fetchCurrentUser()
-            if (!user) return router.replace(`/login?next=${window.location.pathname}`)
-            setStoreInfo(isStaff(user) ? user.staff.store : user.store)
-            setStaffUser(isStaff(user) ? user : null)
+            if (!user) return router.replace(loginPath())
+            show(user)
         } catch {
             setFailed(true)
         }
@@ -76,7 +97,7 @@ const StoreLayout = ({ children }) => {
 
     return loading ? (
         <Loading />
-    ) : storeInfo?.status === 'approved' && storeInfo.isActive ? (
+    ) : isOpen(storeInfo) ? (
         <DashboardShell
             badge={staffUser ? "Staff" : "com"}
             links={links}
@@ -86,7 +107,14 @@ const StoreLayout = ({ children }) => {
                 image: storeInfo?.logo,
             }}
         >
-            {allowed ? children : <p className="py-20 text-center text-slate-400">You do not have access to this page</p>}
+            {tour && !staffUser && <StoreTour from={tour} />}
+            {onTrial(storeInfo) && (
+                <p className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-600">
+                    Trial: {trialLeft(storeInfo)} left. An admin has to approve your store by {trialEnd(storeInfo)}. After that it goes offline until it is approved.
+                </p>
+            )}
+            {/* Permissions that changed since the last visit: the page starts again with them. */}
+            {allowed ? <Fragment key={String(staffUser?.staff.permissions)}>{children}</Fragment> : <p className="py-20 text-center text-slate-400">You do not have access to this page</p>}
         </DashboardShell>
     ) : (
         <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">

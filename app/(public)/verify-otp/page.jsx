@@ -3,13 +3,15 @@ import AuthShell from '@/components/auth/AuthShell'
 import OtpInput from '@/components/auth/OtpInput'
 import { api } from '@/lib/api'
 import { redirectAfterAuth, saveSession } from '@/lib/auth-client'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import Link from '@/components/Link'
+import { useNavigate } from '@/lib/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import toast from 'react-hot-toast'
+import Required from '@/components/Required'
 
 function VerifyOtpContent() {
-    const router = useRouter()
+    const navigate = useNavigate()
     const searchParams = useSearchParams()
     const email = searchParams.get('email') || ''
     const purpose = searchParams.get('purpose') || 'VERIFY_EMAIL'
@@ -30,12 +32,12 @@ function VerifyOtpContent() {
             if (purpose === 'RESET_PASSWORD') {
                 sessionStorage.setItem('gocart_reset_token', data.resetToken)
                 toast.success('OTP verified')
-                router.push(`/reset-password?email=${encodeURIComponent(email)}`)
+                navigate(`/reset-password?email=${encodeURIComponent(email)}`)
                 return
             }
             saveSession(data)
             toast.success('Email verified')
-            redirectAfterAuth(data.user, router)
+            redirectAfterAuth(data.user, navigate)
         } catch (error) {
             toast.error(error.message)
             throw error
@@ -63,7 +65,7 @@ function VerifyOtpContent() {
             panelText={isReset ? 'Confirm the code from your email, then choose a new password.' : 'Confirm the code from your email to activate your Yetiwize account.'}
         >
             <form onSubmit={(e) => toast.promise(onSubmit(e), { loading: 'Verifying OTP...' })} className="flex flex-col gap-4">
-                <p>One-time password</p>
+                <p>One-time password<Required /></p>
                 <OtpInput value={otp} onChange={setOtp} />
 
                 <button className="bg-slate-800 text-white px-12 py-2 rounded mt-4 active:scale-95 hover:bg-slate-900 transition w-fit">

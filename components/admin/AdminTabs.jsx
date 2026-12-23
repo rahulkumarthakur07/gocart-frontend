@@ -1,5 +1,5 @@
 'use client'
-import Link from "next/link"
+import Link from "@/components/Link"
 import { usePathname } from "next/navigation"
 
 const groups = {
@@ -11,10 +11,16 @@ const groups = {
         { name: 'All products', href: '/admin/products' },
         { name: 'Offers', href: '/admin/offers' },
     ],
+    Integrations: [
+        { name: 'All integrations', href: '/admin/integrations' },
+        { name: 'Store access', href: '/admin/integrations/requests' },
+        { name: 'AI assistant', href: '/admin/integrations/ai' },
+    ],
     Settings: [
         { name: 'Email', href: '/admin/settings' },
         { name: 'Currencies', href: '/admin/settings/currencies' },
         { name: 'Banner', href: '/admin/settings/banner' },
+        { name: 'Contact', href: '/admin/settings/contact' },
     ],
 }
 
@@ -23,7 +29,7 @@ const AdminTabs = ({ group }) => {
     const pathname = usePathname()
 
     return (
-        <nav aria-label={group} className="mb-4 flex gap-2">
+        <nav aria-label={group} className="mb-4 flex flex-wrap gap-2">
             {groups[group].map((tab) => {
                 const active = pathname === tab.href
                 return (

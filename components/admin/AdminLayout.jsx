@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useState } from "react"
 import Loading from "../Loading"
-import Link from "next/link"
-import { ArrowRightIcon, CreditCardIcon, HomeIcon, LayoutListIcon, PlugIcon, SettingsIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TagsIcon, TicketPercentIcon, UsersIcon } from "lucide-react"
+import Link from "@/components/Link"
+import { ArrowRightIcon, CreditCardIcon, HomeIcon, LayersIcon, LayoutListIcon, LayoutTemplateIcon, PlugIcon, SettingsIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TagsIcon, TicketPercentIcon, UsersIcon } from "lucide-react"
 import DashboardShell from "../dashboard/DashboardShell"
-import { fetchCurrentUser } from "@/lib/auth-client"
+import { fetchCurrentUser, getStoredUser, getToken, loginPath } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
 
 const adminLinks = [
@@ -15,9 +15,11 @@ const adminLinks = [
     { name: 'Categories', href: '/admin/categories', icon: TagsIcon, group: 'Catalog' },
     { name: 'Orders', href: '/admin/orders', icon: LayoutListIcon, group: 'Operations' },
     { name: 'Reviews', href: '/admin/reviews', icon: StarIcon, group: 'Operations' },
-    { name: 'Subscriptions', href: '/admin/subscriptions', icon: CreditCardIcon, group: 'Billing' },
-    { name: 'Coupons', href: '/admin/coupons', icon: TicketPercentIcon, group: 'Billing' },
-    { name: 'Integrations', href: '/admin/integrations', icon: PlugIcon, group: 'Platform' },
+    { name: 'Coupons', href: '/admin/coupons', icon: TicketPercentIcon, group: 'Operations' },
+    { name: 'Plans & pricing', href: '/admin/plans', icon: LayersIcon, group: 'Plans' },
+    { name: 'Subscriptions', href: '/admin/subscriptions', icon: CreditCardIcon, group: 'Plans' },
+    { name: 'Integrations', href: '/admin/integrations', paths: ['/admin/integrations/'], icon: PlugIcon, group: 'Plans' },
+    { name: 'Templates', href: '/admin/templates', paths: ['/admin/templates/'], icon: LayoutTemplateIcon, group: 'Plans' },
     { name: 'Settings', href: '/admin/settings', paths: ['/admin/settings/'], icon: SettingsIcon, group: 'Platform' },
 ]
 
@@ -28,9 +30,15 @@ const AdminLayout = ({ children }) => {
     const [loading, setLoading] = useState(true)
 
     const fetchIsAdmin = async () => {
+        // Starts with what is known from the last page, like StoreLayout.
+        const known = getToken() && getStoredUser()
+        if (known?.role === 'ADMIN') {
+            setUser(known)
+            setLoading(false)
+        }
         try {
             const current = await fetchCurrentUser()
-            if (!current) return router.replace(`/login?next=${window.location.pathname}`)
+            if (!current) return router.replace(loginPath())
             setUser(current)
         } catch (error) {
             console.error('Could not check your account:', error.message)
