@@ -11,6 +11,11 @@ const groups = {
         { name: 'All products', href: '/admin/products' },
         { name: 'Offers', href: '/admin/offers' },
     ],
+    Settings: [
+        { name: 'Email', href: '/admin/settings' },
+        { name: 'Currencies', href: '/admin/settings/currencies' },
+        { name: 'Banner', href: '/admin/settings/banner' },
+    ],
 }
 
 // Switches between the lists that share one sidebar item.
