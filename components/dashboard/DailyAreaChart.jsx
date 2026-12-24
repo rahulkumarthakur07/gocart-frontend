@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 const GREEN = '#00A63E'
-const tick = { fill: '#64748B', fontSize: 12 }
+const tick = { fill: '#56655d', fontSize: 12 }
 
 // The days are UTC, as the API counts them.
 const dayName = (options) => {
@@ -54,10 +54,10 @@ export default function DailyAreaChart({ title, data, dataKey, format, empty }) 
                                     <stop offset="100%" stopColor={GREEN} stopOpacity={0.02} />
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid vertical={false} stroke="#F1F5F9" />
+                            <CartesianGrid vertical={false} stroke="#e6ebe8" />
                             <XAxis dataKey="date" tick={tick} tickFormatter={shortDay} tickLine={false} axisLine={false} tickMargin={10} minTickGap={32} padding={{ left: 24, right: 24 }} />
                             <YAxis allowDecimals={false} tick={tick} tickFormatter={format || ((value) => value.toLocaleString())} tickLine={false} axisLine={false} width="auto" />
-                            <Tooltip content={<DayTooltip dataKey={dataKey} format={format} />} cursor={{ stroke: '#CBD5E1' }} />
+                            <Tooltip content={<DayTooltip dataKey={dataKey} format={format} />} cursor={{ stroke: '#b9c4be' }} />
                             <Area type="monotone" dataKey={dataKey} stroke={GREEN} strokeWidth={2} strokeLinecap="round" fill={`url(#${fill})`} fillOpacity={1} dot={dot} activeDot={{ r: 5, fill: GREEN, stroke: '#fff', strokeWidth: 2 }} />
                         </AreaChart>
                     </ResponsiveContainer>

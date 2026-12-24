@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/money"
 import { useLoaded } from "@/lib/loaded"
 import { rangeQuery, useRange } from "@/lib/range"
 
-const card = "rounded-xl border border-slate-100 p-5"
+const card = "rounded-xl bg-white border border-slate-100 p-5"
 
 export default function StoreAnalytics() {
 

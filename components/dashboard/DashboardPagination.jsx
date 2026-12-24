@@ -23,7 +23,7 @@ const DashboardPagination = ({ page, pageCount, onPage, size, onSize }) => {
                 disabled={page <= 1}
                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-50 disabled:opacity-40"
             >
-                <ChevronLeft size={16} /> Previous
+                <ChevronLeft size={16} /> <span className="max-sm:sr-only">Previous</span>
             </button>
             {pageNumbers(page, pageCount).map((item, index) => item ? (
                 <button
@@ -43,7 +43,7 @@ const DashboardPagination = ({ page, pageCount, onPage, size, onSize }) => {
                 disabled={page >= pageCount}
                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-50 disabled:opacity-40"
             >
-                Next <ChevronRight size={16} />
+                <span className="max-sm:sr-only">Next</span> <ChevronRight size={16} />
             </button>
         </nav>
     )

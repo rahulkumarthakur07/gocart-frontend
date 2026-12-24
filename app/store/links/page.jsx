@@ -34,7 +34,7 @@ const columns = [
 ]
 const filters = [
     { name: 'kind', label: 'Any type', options: [{ value: 'STORE', label: 'Store' }, { value: 'PRODUCT', label: 'Product' }] },
-    { name: 'status', label: 'Any status', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }] },
+    { name: 'status', label: 'Any status', pills: 'All', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }] },
 ]
 
 export default function StoreLinks() {
@@ -61,7 +61,7 @@ export default function StoreLinks() {
         notify(api(`/api/vendor/links/${link.id}`, { method: 'DELETE' }), 'Deleting link...', 'Link deleted')
     }
     const createButton = (
-        <button type="button" disabled={full} onClick={() => setOpen('new')} className="whitespace-nowrap rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400">Create link</button>
+        <button type="button" disabled={full} onClick={() => setOpen('new')} className="whitespace-nowrap rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:bg-slate-200 disabled:text-slate-400">Create link</button>
     )
 
     return (
