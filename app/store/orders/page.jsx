@@ -16,7 +16,6 @@ const columns = [
     { label: 'Status', sort: 'status' },
     { label: 'Date', className: 'hidden xl:table-cell', sort: 'created', desc: true },
 ]
-const filters = [statusFilter, paymentFilter, dateFilter]
 
 export default function StoreOrders() {
     const list = useList('/api/vendor/orders', { sort: 'created', dir: 'desc' })
@@ -29,7 +28,7 @@ export default function StoreOrders() {
                 list={list}
                 noun="orders"
                 columns={columns}
-                filters={filters}
+                filters={[{ ...statusFilter, pills: 'All', counts: list.data?.counts }, paymentFilter, dateFilter]}
                 empty="No orders found"
                 renderRow={(order) => (
                     <tr
@@ -39,7 +38,7 @@ export default function StoreOrders() {
                     >
                         <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
-                                <Avatar src={order.user?.image} name={order.user?.name} size={28} />
+                                <Avatar src={order.user?.image} name={order.user?.name} size={32} />
                                 <button className="text-left font-medium text-slate-800 hover:text-green-700">{order.user?.name}</button>
                             </div>
                         </td>

@@ -4,9 +4,11 @@ import Avatar from "@/components/Avatar"
 import OrdersAreaChart from "@/components/OrdersAreaChart"
 import Rating from "@/components/Rating"
 import OtherCurrencyNote from "@/components/dashboard/OtherCurrencyNote"
+import PlanNote from "@/components/dashboard/PlanNote"
 import RangePicker from "@/components/dashboard/RangePicker"
 import StatCards from "@/components/dashboard/StatCards"
 import StatusPill from "@/components/dashboard/StatusPill"
+import { LATEST_ORDERS } from "@/components/store/StoreLayout"
 import OrderDrawer from "@/components/store/OrderDrawer"
 import { getStoredUser } from "@/lib/auth-client"
 import { formatMoney } from "@/lib/money"
@@ -19,11 +21,11 @@ import Loading from "@/components/Loading"
 import { CircleDollarSignIcon, EyeIcon, PackageIcon, ShoppingBasketIcon, TagsIcon, UsersIcon } from "lucide-react"
 import Link from "@/components/Link"
 
-const card = "rounded-xl border border-slate-100 p-5"
+const card = "rounded-xl bg-white border border-slate-100 p-5"
 const more = "shrink-0 font-medium text-green-700 hover:underline"
 
-const Panel = ({ title, link, children, ...props }) => (
-    <section {...props} className={`${card} min-w-0`}>
+const Panel = ({ title, link, children }) => (
+    <section className={`${card} min-w-0`}>
         <div className="flex items-center justify-between gap-3">
             <h2 className="font-medium text-slate-800">{title}</h2>
             {link}
@@ -43,7 +45,7 @@ export default function Dashboard() {
     const { data: reviews } = useLoaded(can('reviews.read') && '/api/vendor/reviews?page=1&pageSize=3&sort=created&dir=desc')
     const { data: unanswered } = useLoaded(can('reviews.read') && '/api/vendor/reviews?page=1&pageSize=1&reply=no')
     const seesOrders = can('orders.read')
-    const { data: orders, failed: ordersFailed } = useLoaded(can('orders.read', 'shipping.write') && '/api/vendor/orders?page=1&pageSize=5&sort=created&dir=desc')
+    const { data: orders, failed: ordersFailed } = useLoaded(can('orders.read', 'shipping.write') && LATEST_ORDERS)
     // The order in the sidebar, or null.
     const [open, setOpen] = useState(null)
 
@@ -89,8 +91,6 @@ export default function Dashboard() {
     ]
     const discounts = reportFresh ? report.offerDiscount + report.couponDiscount : 0
 
-    // Without a chart the reviews fill the wide column.
-    const reviewsLeft = seesOrders && !features.salesReports
     const latestReviews = reviews && (
         <Panel title="Latest reviews" link={reviews.total > 0 && <Link href="/store/reviews" className={more}>See all</Link>}>
             {reviews.items.length ? (
@@ -111,52 +111,45 @@ export default function Dashboard() {
     )
 
     return (
-        <div className="flex flex-col gap-6 text-sm text-slate-500">
+        <div className="flex flex-col gap-5 text-sm text-slate-500">
             {isNew && (
                 <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
                     <div>
                         <p className="font-medium text-slate-800">Your store has no products yet</p>
                         <p className="mt-0.5">We can help you add your first category and product, step by step.</p>
                     </div>
-                    <button type="button" onClick={() => startTour('to-categories')} className="rounded-lg bg-black px-4 py-2 font-medium text-white hover:bg-slate-800">Show me how</button>
+                    <button type="button" onClick={() => startTour('to-categories')} className="rounded-lg bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800">Show me how</button>
                 </div>
             )}
             {traffic && <RangePicker range={range} onChange={setRange} period={fresh ? traffic : null} />}
-            {traffic && failed ? <p className="py-6 text-center text-slate-400">{failed}</p>
-                : cards.length ? <StatCards cards={cards} />
-                : !waiting.length && <p>Use the menu to open the pages you have access to.</p>}
-            {fresh && <OtherCurrencyNote count={(period || dashboardData).otherCurrencyOrders} currency={currency} />}
 
-            {owner && !features.salesReports && (
-                <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
-                    <p>Low stock alerts and sales reports come with a higher plan.</p>
-                    <Link href="/store/billing" className="rounded-lg bg-black px-4 py-2 font-medium text-white hover:bg-slate-800">See plans</Link>
-                </div>
-            )}
-
-            <div className={`grid items-start gap-6 ${seesOrders ? 'xl:grid-cols-3' : 'xl:grid-cols-2'}`}>
-                {seesOrders && (
-                    <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
-                        {features.salesReports && (
-                            <div className={`${card} min-h-80 min-w-0`}>
-                                {!reportFresh ? <p className="py-32 text-center text-slate-400">{reportFailed || 'Loading...'}</p> : <>
-                                    <OrdersAreaChart series={report.series} />
-                                    {discounts > 0 && <p className="mt-3 text-xs text-slate-400">{formatMoney(discounts, report.currency)} given in offers and coupons</p>}
-                                </>}
-                            </div>
-                        )}
+            {/* On a phone the parts of both columns follow each other, with what is waiting first. */}
+            <div className="flex flex-col gap-5 xl:grid xl:grid-cols-3 xl:items-start">
+                <div className={`contents min-w-0 flex-col gap-5 xl:flex ${waiting.length || reviews ? 'xl:col-span-2' : 'xl:col-span-3'}`}>
+                    {traffic && failed ? <p className="py-6 text-center text-slate-400">{failed}</p>
+                        : cards.length ? <StatCards cards={cards} className="grid-cols-2" />
+                        : !waiting.length && <p>Use the menu to open the pages you have access to.</p>}
+                    {seesOrders && features.salesReports && (
+                        <div className={`${card} min-h-80 min-w-0`}>
+                            {!reportFresh ? <p className="py-32 text-center text-slate-400">{reportFailed || 'Loading...'}</p> : <>
+                                <OrdersAreaChart series={report.series} />
+                                {discounts > 0 && <p className="mt-3 text-xs text-slate-400">{formatMoney(discounts, report.currency)} given in offers and coupons</p>}
+                            </>}
+                        </div>
+                    )}
+                    {seesOrders && (
                         <Panel title="Recent orders" link={orders?.total > 0 && <Link href="/store/orders" className={more}>See all</Link>}>
                             {orders?.items.length ? (
                                 <ul className="mt-2 divide-y divide-slate-100">
                                     {orders.items.map((order) => (
                                         <li key={order.id}>
                                             <button type="button" onClick={() => setOpen(order)} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-slate-50">
-                                                <Avatar src={order.user.image} name={order.user.name} size={32} />
+                                                <Avatar src={order.user.image} name={order.user.name} size={36} />
                                                 <span className="min-w-0 flex-1">
                                                     <span className="block truncate font-medium text-slate-800">{order.user.name}</span>
                                                     <span className="block text-xs text-slate-400">{new Date(order.createdAt).toLocaleDateString()}</span>
                                                 </span>
-                                                <span className="shrink-0 font-medium text-slate-800">{formatMoney(order.total, order.currency)}</span>
+                                                <span className="shrink-0 font-medium tabular-nums text-slate-800">{formatMoney(order.total, order.currency)}</span>
                                                 <span className="flex w-28 shrink-0 justify-end"><StatusPill value={order.status} /></span>
                                             </button>
                                         </li>
@@ -164,30 +157,34 @@ export default function Dashboard() {
                                 </ul>
                             ) : <p className="py-12 text-center text-slate-400">{ordersFailed || (orders ? 'No orders yet' : 'Loading...')}</p>}
                         </Panel>
-                        {reviewsLeft && latestReviews}
-                    </div>
-                )}
-                <div className={seesOrders ? 'flex min-w-0 flex-col gap-6' : 'contents'}>
+                    )}
+                </div>
+                <div className="contents min-w-0 flex-col gap-5 xl:flex">
                     {waiting.length > 0 && (
-                        <Panel title="To do" data-tour="todo">
-                            <ul className="mt-2 divide-y divide-slate-100">
+                        <section data-tour="todo" className="min-w-0 rounded-xl bg-[#0b3d22] p-5 text-green-100 max-xl:order-first">
+                            <h2 className="text-lg font-semibold text-white">Waiting for you</h2>
+                            <ul className="mt-3 divide-y divide-white/10">
                                 {waiting.map(({ label, count, href, note }) => (
                                     <li key={label}>
-                                        <Link href={href} className="-mx-2 block rounded-lg px-2 py-3 hover:bg-slate-50">
+                                        <Link href={href} className="-mx-2 block rounded-lg px-2 py-3 outline-white hover:bg-white/10">
                                             <span className="flex items-center justify-between gap-3">
-                                                <span className="text-slate-600">{label}</span>
-                                                <span className={count ? 'font-medium text-slate-800' : 'text-slate-400'}>{count}</span>
+                                                <span className={count ? 'text-white' : ''}>{label}</span>
+                                                <span className={`min-w-8 rounded-full px-2 py-0.5 text-center font-semibold tabular-nums ${count ? 'bg-green-300 text-green-950' : 'bg-white/10 font-normal'}`}>{count}</span>
                                             </span>
-                                            {note && <span className="mt-0.5 line-clamp-2 text-xs text-amber-600">{note}</span>}
+                                            {note && <span className="mt-1 line-clamp-2 text-xs">{note}</span>}
                                         </Link>
                                     </li>
                                 ))}
                             </ul>
-                        </Panel>
+                        </section>
                     )}
-                    {!reviewsLeft && latestReviews}
+                    {latestReviews}
                 </div>
             </div>
+            {fresh && <OtherCurrencyNote count={(period || dashboardData).otherCurrencyOrders} currency={currency} />}
+
+            {owner && !features.salesReports && <PlanNote>Low stock alerts and sales reports come with a higher plan.</PlanNote>}
+
             {open && <OrderDrawer order={open} onChange={setOpen} onClose={() => setOpen(null)} />}
         </div>
     )
