@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* The dark green of the homepage and the footer. */
+@theme {
+    --color-forest: #0b3d22;
+}
+
+/* The lines of the homepage illustrations (components/landing/OnePlace.jsx) move the way orders do. */
+@keyframes flow-line {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
 /* The Playful store theme (components/site/PlayfulSite.jsx). */
 @theme {
     --color-play-ink: #1d1b2b;

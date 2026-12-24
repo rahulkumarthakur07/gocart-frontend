@@ -89,7 +89,7 @@ const Navbar = () => {
                                 <ProfileMenu src={user.image} name={user.name} items={profileItems} />
                             </div>
                         ) : (
-                            <Link href="/login" className="px-8 py-2 bg-indigo-500 hover:bg-indigo-600 transition text-white rounded-full">
+                            <Link href="/login" className="px-8 py-2 bg-green-700 hover:bg-green-800 transition text-white rounded-full">
                                 Login
                             </Link>
                         )}
@@ -124,7 +124,7 @@ const Navbar = () => {
                         {user ? (
                             <ProfileMenu src={user.image} name={user.name} items={profileItems} />
                         ) : (
-                            <Link href="/login" className="px-7 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-sm transition text-white rounded-full">
+                            <Link href="/login" className="px-7 py-1.5 bg-green-700 hover:bg-green-800 text-sm transition text-white rounded-full">
                                 Login
                             </Link>
                         )}
