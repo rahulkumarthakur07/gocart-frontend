@@ -43,7 +43,7 @@ const Stock = () => (
     </Card>
 )
 
-// The three designs a store can pick: Studio, Loom and Playful.
+// Three of the designs a store can pick: Studio, Loom and Playful.
 const Designs = () => (
     <div aria-hidden='true' className='grid grid-cols-3 gap-3'>
         <div className='h-44 space-y-2 rounded-lg bg-white p-2'><div className='h-14 rounded bg-slate-200' /><div className='grid grid-cols-2 gap-1.5'>{[0, 1, 2, 3].map((n) => <div key={n} className='h-11 rounded bg-slate-100' />)}</div></div>
