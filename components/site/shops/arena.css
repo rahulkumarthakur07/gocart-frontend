@@ -1,0 +1,306 @@
+/* Arena.jsx */
+
+@layer components {
+    .shop.t-arena {
+        --bg: #fff;
+        --ink: #111214;
+        --accent: #e4003f;
+        --on-accent: #fff;
+        --btn: #111214;
+        --on-btn: #fff;
+        --card: #f4f4f5;
+        --line: #11121422;
+        --warn: #b80030;
+        --star: #111214;
+        --deal: #e4003f;
+        --on-deal: #fff;
+        --dw: 800;
+        --ls: -0.03em;
+        --r: 4px;
+        --rb: 99px;
+        --rs: 4px;
+        --foot: #111214;
+        --on-foot: #fff;
+        font-size: 15.5px;
+    }
+    .shop.t-arena
+        :is(h1, h2, .store-name, .logo > span, .logo > h1, .tile .words b) {
+        font-stretch: 122%;
+    }
+    .shop.t-arena h2 {
+        text-transform: uppercase;
+        font-size: clamp(23px, 2.6vw, 32px);
+    }
+    .shop.t-arena .mini {
+        font-size: 13.5px;
+        border-bottom: 1px solid var(--line);
+    }
+    .shop.t-arena .mini .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 20px;
+        padding-block: 4px;
+    }
+    .shop.t-arena .mini a {
+        min-height: 28px;
+    }
+    .shop.t-arena .mini span {
+        align-self: center;
+    }
+    .shop.t-arena .ar-hero {
+        height: clamp(460px, 54vw, 720px);
+        background: #d9dcde;
+    }
+    .shop.t-arena .ar-hero > img {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-arena .ar-hero .stands {
+        padding: 3% 3% 15%;
+    }
+    .shop.t-arena .ar-hero > .add-image {
+        position: absolute;
+        inset: 0 0 50%;
+        height: 50%;
+    }
+    .shop.t-arena .ar-hero::after {
+        content: "";
+        position: absolute;
+        inset: 35% 0 0;
+        background: linear-gradient(transparent, #0b0c0ee0 78%);
+    }
+    .shop.t-arena .ar-hero .wrap {
+        position: absolute;
+        z-index: 1;
+        inset: auto 0 clamp(26px, 4vw, 52px);
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+        color: #fff;
+    }
+    .shop.t-arena .ar-hero h1 {
+        text-transform: uppercase;
+        font-size: clamp(36px, 6vw, 84px);
+        line-height: 1;
+        font-weight: 900;
+    }
+    .shop.t-arena .ar-hero p {
+        max-width: 56ch;
+        font-size: 17px;
+    }
+    .shop.t-arena .btn.lite {
+        background: #fff;
+        color: #111214;
+    }
+    .shop.t-arena .btn.lite:hover {
+        filter: none;
+        background: #e6e6e8;
+    }
+    .shop.t-arena .see-all {
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 99px;
+        border: 1.5px solid var(--line);
+        font-size: 15px;
+    }
+    .shop.t-arena .items {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(8px, 1vw, 14px) clamp(5px, 0.6vw, 8px);
+    }
+    .shop.t-arena .card {
+        padding-bottom: 14px;
+    }
+    .shop.t-arena .card .view {
+        position: relative;
+        background: var(--card);
+    }
+    .shop.t-arena .card .view a.inside {
+        display: block;
+        height: clamp(190px, 25vw, 320px);
+        padding: 20px;
+    }
+    .shop.t-arena .card .view img {
+        width: 100%;
+        height: 100%;
+        transition: scale 0.3s;
+    }
+    .shop.t-arena .card:hover .view img {
+        scale: 1.05;
+    }
+    .shop.t-arena .card .badge {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 0;
+    }
+    .shop.t-arena .card .quick {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        background: #fff;
+        color: #111214;
+    }
+    .shop.t-arena .card .quick:hover {
+        background: #111214;
+        color: #fff;
+    }
+    .shop.t-arena .card h3 {
+        margin-top: 11px;
+        font: 500 15.5px/1.35 var(--text);
+        letter-spacing: 0;
+    }
+    .shop.t-arena .card .price b {
+        font-size: 16.5px;
+        font-weight: 800;
+    }
+    .shop.t-arena .tiles {
+        gap: clamp(5px, 0.6vw, 8px);
+    }
+    .shop.t-arena .tile {
+        grid-template-columns: 1fr;
+        min-height: clamp(260px, 32vw, 440px);
+        background: #e4e6e9;
+    }
+    .shop.t-arena .tile .art {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-arena .tile .stands {
+        padding: 5% 5% 24%;
+    }
+    .shop.t-arena .tile .words {
+        position: relative;
+        z-index: 1;
+        order: 3;
+        align-self: end;
+        align-content: end;
+        color: #fff;
+        padding-top: 90px;
+        background: linear-gradient(transparent, #0b0c0ed9 62%);
+    }
+    .shop.t-arena .tile .words .btn {
+        margin-top: 8px;
+        min-height: 44px;
+    }
+    .shop.t-arena .tile.n2 {
+        background: #dfe5dc;
+    }
+    .shop.t-arena .tile.n3 {
+        background: #ecdfd8;
+    }
+    .shop.t-arena .tile.n4 {
+        background: #dfe0ee;
+    }
+    .shop.t-arena .tiles .tile:last-child:nth-child(odd) {
+        grid-column: 1/-1;
+    }
+    .shop.t-arena .ar-banner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 340px;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: #1d1e21
+            repeating-linear-gradient(
+                135deg,
+                #ffffff0a 0 18px,
+                transparent 18px 36px
+            );
+        color: #fff;
+    }
+    .shop.t-arena .ar-banner > div {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 14px;
+        padding: 30px;
+        text-align: center;
+    }
+    .shop.t-arena .ar-banner h2 {
+        font-size: clamp(28px, 4vw, 54px);
+        line-height: 1.02;
+        font-weight: 900;
+        color: #ff5c86;
+    }
+    .shop.t-arena .ar-banner .photo {
+        background: #e4003f;
+    }
+    .shop.t-arena .ar-banner .photo img {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-arena .ar-banner .stands {
+        mix-blend-mode: normal;
+        filter: drop-shadow(0 18px 22px #0005);
+    }
+    .shop.t-arena .ar-banner .under {
+        min-height: 44px;
+        text-transform: uppercase;
+    }
+    .shop.t-arena .ar-foot {
+        margin-top: 24px;
+        background: #111214;
+        color: #fff;
+    }
+    .shop.t-arena .ar-foot .wrap {
+        display: grid;
+        grid-template-columns: 1.4fr auto 1fr 1.4fr;
+        gap: 36px;
+        padding-block: 50px;
+    }
+    .shop.t-arena .ar-foot nav {
+        display: grid;
+        align-content: start;
+    }
+    .shop.t-arena .ar-foot .btn {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+    @media (max-width: 900px) {
+        .shop.t-arena .items {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .shop.t-arena .ar-foot .wrap {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 700px) {
+        .shop.t-arena .items {
+            grid-template-columns: 1fr 1fr;
+        }
+        .shop.t-arena .ar-hero {
+            height: 520px;
+        }
+        .shop.t-arena .ar-hero .stands {
+            padding: 4% 4% 48%;
+        }
+        .shop.t-arena .ar-banner,
+        .shop.t-arena .ar-foot .wrap {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .shop.t-arena .ar-banner .photo {
+            height: 240px;
+            order: -1;
+        }
+        .shop.t-arena .tile {
+            min-height: 290px;
+        }
+        .shop.t-arena .tiles .tile:last-child:nth-child(odd) {
+            grid-column: auto;
+        }
+    }
+    .shop.t-arena .ar-banner .photo {
+        background: #ffd0dc;
+    }
+    .shop.t-arena .ar-banner .stands {
+        mix-blend-mode: multiply;
+        filter: none;
+    }
+    @media (max-width: 700px) {
+        .shop.t-arena .tile .stands {
+            padding: 4% 5% 40%;
+        }
+    }
+}

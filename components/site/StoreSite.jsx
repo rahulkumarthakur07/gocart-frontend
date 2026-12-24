@@ -32,6 +32,15 @@ const themes = {
     bloom: dynamic(() => import('./shops/Bloom')),
     market: dynamic(() => import('./shops/Market')),
     drop: dynamic(() => import('./shops/Drop')),
+    shelf: dynamic(() => import('./shops/Shelf')),
+    frame: dynamic(() => import('./shops/Frame')),
+    story: dynamic(() => import('./shops/Story')),
+    arena: dynamic(() => import('./shops/Arena')),
+    orbit: dynamic(() => import('./shops/Orbit')),
+    volt: dynamic(() => import('./shops/Volt')),
+    diya: dynamic(() => import('./shops/Diya')),
+    haven: dynamic(() => import('./shops/Haven')),
+    bazaar: dynamic(() => import('./shops/Bazaar')),
 }
 const pageLook = (look) => look && { backgroundColor: look.background, color: look.text }
 
