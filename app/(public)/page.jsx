@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from "react";
 import Closing from "@/components/landing/Closing";
+import Dashboard from "@/components/landing/dashboard/Dashboard";
 import Features from "@/components/landing/Features";
 import Hero from "@/components/landing/Hero";
 import HowItWorks from "@/components/landing/HowItWorks";
@@ -20,6 +21,7 @@ export default function Home() {
     return (
         <main>
             <Hero />
+            <Dashboard />
             <OnePlace />
             <HowItWorks />
             <Features plans={plans} />
