@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* The dark green of the homepage and the footer. */
+@theme {
+    --color-forest: #0b3d22;
+}
+
+/* The lines of the homepage illustrations (components/landing/OnePlace.jsx) move the way orders do. */
+@keyframes flow-line {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
 /* The Playful store theme (components/site/PlayfulSite.jsx). */
 @theme {
     --color-play-ink: #1d1b2b;
@@ -41,6 +53,78 @@
         100% {
             transform: translateX(-50%);
         }
+    }
+}
+
+/* The dashboards (components/dashboard/DashboardShell.jsx). Their pages use the slate, amber,
+   sky, emerald and red colors of Tailwind. Here those get the green tint of the brand, and
+   are dark enough to read on white and on their own light tint. Shoppers' pages keep theirs. */
+.dash {
+    --color-slate-50: #f4f6f5;
+    --color-slate-100: #e9eeeb;
+    --color-slate-200: #d6deda;
+    --color-slate-300: #b9c4be;
+    --color-slate-400: #65736b;
+    --color-slate-500: #56655d;
+    --color-slate-600: #43514a;
+    --color-slate-700: #2c3a32;
+    --color-slate-800: #13201a;
+    --color-slate-900: #0b1410;
+    --color-green-50: #e9f8ee;
+    --color-emerald-50: #e9f8ee;
+    --color-emerald-600: #016630;
+    --color-amber-50: #fdf1d8;
+    --color-amber-600: #8a4b00;
+    --color-amber-700: #8a4b00;
+    --color-sky-50: #e6effc;
+    --color-sky-600: #1c4fa3;
+    --color-red-50: #fdeae8;
+    --color-red-500: #b3231c;
+}
+
+/* The tables of the dashboards on a phone: every row is a card, with the name of the column
+   over each value (TableCard sets data-label). Cells that are hidden there stay hidden. */
+@media (width < 40rem) {
+    .dash-table,
+    .dash-table tbody {
+        display: block;
+    }
+    .dash-table thead {
+        display: none;
+    }
+    .dash-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem 1rem;
+        padding: 0.875rem 1rem;
+    }
+    .dash-table tbody td {
+        padding: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+    .dash-table tbody td:not(.hidden) {
+        display: block;
+    }
+    .dash-table tbody td:first-child,
+    .dash-table tbody td[data-wide],
+    .dash-table tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+    .dash-table tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.125rem;
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--color-slate-400);
+    }
+    .dash-table tbody td[data-label="Action"]::before {
+        content: none;
+    }
+    .dash-table tbody td[data-label="Action"] {
+        align-self: center;
     }
 }
 
