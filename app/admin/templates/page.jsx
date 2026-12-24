@@ -48,7 +48,7 @@ export default function AdminTemplates() {
                 filters={filters}
                 empty="No templates yet"
                 searchText={(template) => `${template.name} ${template.description}`}
-                action={<Link href="/admin/templates/new" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Create template</Link>}
+                action={<Link href="/admin/templates/new" className="rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800">Create template</Link>}
                 renderRow={(template) => {
                     const plans = data.plans.filter((plan) => template.planIds.includes(plan.id))
                     return (

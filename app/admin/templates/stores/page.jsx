@@ -164,7 +164,7 @@ export default function StorePages() {
                 filters={filters}
                 empty="No store has made a page yet"
                 searchText={(store) => `${store.name} ${store.slug}`}
-                action={<button type="button" onClick={() => setLimits(true)} className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Limits</button>}
+                action={<button type="button" onClick={() => setLimits(true)} className="rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800">Limits</button>}
                 renderRow={(store) => {
                     const [label, tone] = state(store)
                     return (

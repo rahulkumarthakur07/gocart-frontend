@@ -57,7 +57,7 @@ export default function AdminCoupons() {
         <div className="text-slate-500">
 
             {/* Add Coupon */}
-            <form onSubmit={(e) => toast.promise(handleAddCoupon(e), { loading: "Adding coupon...", success: "Coupon added", error: (error) => error.message })} className="rounded-xl border border-slate-100 p-5 text-sm">
+            <form onSubmit={(e) => toast.promise(handleAddCoupon(e), { loading: "Adding coupon...", success: "Coupon added", error: (error) => error.message })} className="rounded-xl bg-white border border-slate-100 p-5 text-sm">
                 <h2 className="text-base font-medium text-slate-800">Add Coupons</h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <input type="text" placeholder="Coupon Code *" className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-green-400"
@@ -102,7 +102,7 @@ export default function AdminCoupons() {
                         <p>For Member</p>
                     </div>
                 </div>
-                <button className="mt-4 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Add Coupon</button>
+                <button className="mt-4 rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800">Add Coupon</button>
             </form>
 
             {/* List Coupons */}

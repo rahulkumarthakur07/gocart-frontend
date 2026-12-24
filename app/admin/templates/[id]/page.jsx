@@ -176,7 +176,7 @@ export default function EditTemplate() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                     <button type="button" disabled={saving || (saved && !dirty)} onClick={save} className={gray}>Save draft</button>
-                    <button type="button" disabled={saving || (saved?.isPublished && !saved.changed && !dirty)} onClick={publish} className="rounded-lg bg-black px-4 py-2 font-medium text-white hover:bg-slate-800 disabled:bg-slate-100 disabled:text-slate-400">Publish template</button>
+                    <button type="button" disabled={saving || (saved?.isPublished && !saved.changed && !dirty)} onClick={publish} className="rounded-lg bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800 disabled:bg-slate-100 disabled:text-slate-400">Publish template</button>
                 </div>
             </div>
             <SiteEditor

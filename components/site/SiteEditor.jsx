@@ -330,7 +330,7 @@ const SiteEditor = ({ title, blocks, page, store, addImage, onField, onSections,
 
     return (
         <div className={`grid gap-4 text-sm text-slate-500 ${found ? 'lg:grid-cols-[20rem_1fr] 2xl:grid-cols-[18rem_1fr_20rem]' : 'lg:grid-cols-[20rem_1fr]'}`}>
-            <div ref={panel} className={`${found && !listed ? 'max-2xl:hidden' : ''} flex flex-col rounded-xl border border-slate-100 max-lg:order-2 lg:h-[calc(100dvh-13rem)] lg:min-h-96`}>
+            <div ref={panel} className={`${found && !listed ? 'max-2xl:hidden' : ''} flex flex-col rounded-xl bg-white border border-slate-100 max-lg:order-2 lg:h-[calc(100dvh-13rem)] lg:min-h-96`}>
                 {tabs.length > 1 && (
                     <div className="flex gap-1 border-b border-slate-100 px-4 py-2">
                         {tabs.map((name) => (
@@ -423,7 +423,7 @@ const SiteEditor = ({ title, blocks, page, store, addImage, onField, onSections,
                     )}
                 </div>
             </div>
-            <div ref={canvas} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-100">
+            <div ref={canvas} className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-white border border-slate-100">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-2">
                     <div className="flex items-center gap-1">
                         <DeviceToggle device={device} onChange={setDevice} />
@@ -442,7 +442,7 @@ const SiteEditor = ({ title, blocks, page, store, addImage, onField, onSections,
                 </SiteFrame>
             </div>
             {found && (
-                <div className={`${listed ? 'max-2xl:hidden' : ''} overflow-y-auto rounded-xl border border-slate-100 p-4 max-2xl:order-first max-lg:order-2 lg:h-[calc(100dvh-13rem)] lg:min-h-96`}>
+                <div className={`${listed ? 'max-2xl:hidden' : ''} overflow-y-auto rounded-xl bg-white border border-slate-100 p-4 max-2xl:order-first max-lg:order-2 lg:h-[calc(100dvh-13rem)] lg:min-h-96`}>
                     <button type="button" onClick={() => setListed(true)} className="mb-3 flex items-center gap-1 font-medium text-green-700 hover:underline 2xl:hidden"><ArrowLeftIcon size={14} /> All elements, and add one</button>
                     {found.path.length > 0 && (
                         <p className="mb-3 flex flex-wrap items-center gap-1 text-xs">
