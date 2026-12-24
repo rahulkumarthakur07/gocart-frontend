@@ -1,0 +1,250 @@
+/* Frame.jsx */
+
+@layer components {
+    .shop.t-frame {
+        --bg: #f3f3f2;
+        --ink: #141414;
+        --accent: #ff4d0a;
+        --on-accent: #141414;
+        --btn: #141414;
+        --on-btn: #fff;
+        --card: #fff;
+        --line: #14141422;
+        --warn: #b52a00;
+        --star: #ff4d0a;
+        --deal: #ff4d0a;
+        --on-deal: #141414;
+        --dw: 700;
+        --ls: -0.025em;
+        --r: 18px;
+        --rb: 12px;
+        --rs: 10px;
+        --foot: transparent;
+        background: var(--page, #ff4d0a);
+        padding: clamp(10px, 3vw, 44px) clamp(8px, 3.4vw, 56px) 0;
+    }
+    .shop.t-frame [data-canvas] {
+        border-radius: clamp(18px, 2.4vw, 32px);
+        overflow: hidden;
+    }
+    .shop.t-frame [data-canvas] ~ [data-canvas] {
+        margin-top: clamp(10px, 1.4vw, 18px);
+    }
+    .shop.t-frame .platform {
+        color: var(--on-page, #141414);
+    }
+    .shop.t-frame .wrap {
+        width: min(1320px, 100% - 2 * clamp(12px, 2.4vw, 34px));
+    }
+    .shop.t-frame .fr-top .wrap {
+        display: grid;
+        grid-template-columns: auto auto minmax(160px, 420px) auto;
+        justify-content: space-between;
+        gap: 8px 28px;
+        align-items: center;
+        padding-block: 20px 14px;
+    }
+    .shop.t-frame .fr-top nav {
+        display: flex;
+        gap: 22px;
+    }
+    .shop.t-frame .fr-top nav a {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        color: #5a5a5a;
+        border-bottom: 2px solid transparent;
+    }
+    .shop.t-frame .fr-top nav a:is(:hover, [aria-current]) {
+        color: var(--ink);
+        border-color: var(--ink);
+    }
+    .shop.t-frame .field {
+        background: #e8e8e6;
+        border-color: transparent;
+    }
+    .shop.t-frame .fr-wall {
+        padding-block: 14px 28px;
+    }
+    .shop.t-frame .fr-wall .see {
+        margin-bottom: 16px;
+    }
+    .shop.t-frame h1 {
+        font-size: clamp(30px, 3.8vw, 46px);
+    }
+    .shop.t-frame .fr-wall .chips {
+        margin: 0;
+    }
+    .shop.t-frame .fr-wall .chips button {
+        border-color: transparent;
+        background: #e8e8e6;
+    }
+    .shop.t-frame .fr-wall .chips [aria-pressed="true"] {
+        background: var(--ink);
+    }
+    .shop.t-frame .items {
+        gap: clamp(6px, 0.7vw, 10px);
+    }
+    .shop.t-frame .card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 16px;
+        border-radius: var(--r);
+        background: #fff;
+    }
+    .shop.t-frame .card .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        font-size: 14px;
+        color: #5f5f5f;
+    }
+    .shop.t-frame .card .view a {
+        display: block;
+        height: clamp(170px, 19vw, 260px);
+        padding: 14px;
+    }
+    .shop.t-frame .card .view img {
+        width: 100%;
+        height: 100%;
+        mix-blend-mode: normal;
+        filter: drop-shadow(0 16px 14px #14141426);
+        transition: translate 0.3s;
+    }
+    .shop.t-frame .card:hover .view img {
+        translate: 0 -8px;
+    }
+    .shop.t-frame .card h3 {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+    .shop.t-frame .card .foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 10px;
+    }
+    .shop.t-frame .card .btn {
+        min-height: 44px;
+        padding: 6px 18px;
+    }
+    .shop.t-frame .fr-feature {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: #141414;
+        color: #fff;
+    }
+    .shop.t-frame .fr-feature .photo {
+        height: clamp(280px, 34vw, 460px);
+        background: #e3e3e0;
+    }
+    .shop.t-frame .fr-feature > div {
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: 16px;
+        padding: clamp(22px, 4.5vw, 64px);
+    }
+    .shop.t-frame .fr-feature h2 {
+        font-size: clamp(28px, 3.6vw, 46px);
+    }
+    .shop.t-frame .fr-feature .btn {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+    .shop.t-frame .review {
+        background: #fff;
+    }
+    .shop.t-frame .fr-facts {
+        padding-block: 20px 34px;
+    }
+    .shop.t-frame .promises li {
+        padding: 18px;
+        border-radius: var(--r);
+        background: #fff;
+    }
+    .shop.t-frame .fr-foot {
+        background: #e8e8e6;
+    }
+    .shop.t-frame .fr-foot .wrap {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr auto;
+        gap: 32px;
+        padding-block: 38px;
+    }
+    .shop.t-frame .fr-foot nav {
+        display: grid;
+        align-content: start;
+    }
+    .shop.t-frame .with-filters .card,
+    .shop.t-frame .sum {
+        box-shadow: none;
+    }
+    @media (max-width: 1000px) {
+        .shop.t-frame .fr-top .wrap {
+            grid-template-columns: 1fr auto;
+        }
+        .shop.t-frame .fr-top nav {
+            grid-column: 1/-1;
+            order: 3;
+        }
+        .shop.t-frame .fr-top .search {
+            grid-column: 1/-1;
+            order: 4;
+        }
+    }
+    @media (max-width: 700px) {
+        .shop.t-frame .fr-feature,
+        .shop.t-frame .fr-foot .wrap {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .shop.t-frame .fr-top .wrap {
+            padding-block: 12px;
+        }
+        .shop.t-frame .fr-top nav {
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .shop.t-frame .card {
+            padding: 11px;
+            border-radius: 14px;
+        }
+        .shop.t-frame .card .top > span:first-child {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .shop.t-frame .card .badge {
+            font-size: 13px;
+            padding: 3px 7px;
+        }
+        .shop.t-frame .card .view a {
+            padding: 8px;
+            height: 150px;
+        }
+        .shop.t-frame .card .foot .btn {
+            width: 100%;
+        }
+    }
+    .shop.t-frame .sign-up .field {
+        background: #fff;
+    }
+    .shop.t-frame .badge {
+        white-space: nowrap;
+    }
+    @media (max-width: 700px) {
+        .shop.t-frame .fr-wall .chips {
+            margin-inline: 0;
+            padding-inline: 0;
+        }
+    }
+}

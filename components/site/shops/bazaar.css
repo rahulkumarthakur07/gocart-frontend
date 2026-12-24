@@ -1,0 +1,386 @@
+/* Bazaar.jsx */
+
+@layer components {
+    .shop.t-bazaar {
+        --bg: #fff;
+        --ink: #15201f;
+        --accent: #0a7f76;
+        --on-accent: #fff;
+        --btn: #0a7f76;
+        --on-btn: #fff;
+        --card: #f3f5f5;
+        --line: #15201f22;
+        --warn: #b3261a;
+        --star: #0a9d91;
+        --deal: #c40d12;
+        --on-deal: #fff;
+        --dw: 600;
+        --ls: -0.015em;
+        --r: 12px;
+        --rb: 99px;
+        --rs: 10px;
+        --foot: #08655e;
+        --on-foot: #fff;
+        font-size: 15.5px;
+    }
+    .shop.t-bazaar h2 {
+        font-size: clamp(22px, 2.3vw, 28px);
+    }
+    .shop.t-bazaar .bz-top {
+        background: #16211f;
+        color: #fff;
+    }
+    .shop.t-bazaar .bz-top .wrap {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 6px 26px;
+        align-items: center;
+        padding-block: 10px;
+    }
+    .shop.t-bazaar .bz-top nav {
+        display: flex;
+        gap: 24px;
+    }
+    .shop.t-bazaar .bz-top nav a {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        text-underline-offset: 7px;
+    }
+    .shop.t-bazaar .bz-top nav a:is(:hover, [aria-current]) {
+        text-decoration: underline;
+    }
+    .shop.t-bazaar .bz-top .search {
+        grid-column: 1/-1;
+        max-width: 680px;
+        margin: 0 auto 6px;
+        color: var(--ink);
+    }
+    .shop.t-bazaar .bz-top .field {
+        background: #fff;
+        color: #15201f;
+        border: 0;
+        border-radius: 99px;
+    }
+    .shop.t-bazaar .bz-hero {
+        background: #16211f
+            repeating-linear-gradient(
+                90deg,
+                #ffffff08 0 2px,
+                transparent 2px 92px
+            );
+        color: #fff;
+    }
+    .shop.t-bazaar .bz-hero .scene {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-bazaar .bz-hero .scene::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #0d1514b8;
+        pointer-events: none;
+    }
+    .shop.t-bazaar .bz-hero .wrap {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 22px;
+        padding-block: clamp(40px, 6vw, 88px);
+        text-align: center;
+    }
+    .shop.t-bazaar .bz-hero h1 {
+        font-size: clamp(32px, 4.4vw, 54px);
+    }
+    .shop.t-bazaar .bz-hero em {
+        color: #54dccd;
+    }
+    .shop.t-bazaar .bz-hero .search {
+        max-width: 720px;
+    }
+    .shop.t-bazaar .bz-hero .search svg {
+        left: 22px;
+        color: #15201f;
+    }
+    .shop.t-bazaar .bz-hero .search .field {
+        min-height: 60px;
+        padding-left: 56px;
+        border: 0;
+        border-radius: 99px;
+        background: #fff;
+        color: #15201f;
+        font-size: 17px;
+    }
+    .shop.t-bazaar .bz-hero p {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+    .shop.t-bazaar .bz-hero p a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 15px;
+        border: 1.5px solid #fff8;
+        border-radius: 99px;
+    }
+    .shop.t-bazaar .bz-hero p a:hover {
+        background: #fff;
+        color: #15201f;
+    }
+    .shop.t-bazaar .rounds {
+        display: grid;
+        grid-template-rows: auto auto;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(118px, 1fr);
+        gap: 20px 14px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding-bottom: 10px;
+    }
+    .shop.t-bazaar .rounds:not(:has(> :nth-child(9))) {
+        grid-template-rows: auto;
+    }
+    .shop.t-bazaar .rounds a {
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 9px;
+        text-align: center;
+        line-height: 1.25;
+        font-weight: 500;
+    }
+    .shop.t-bazaar .rounds i {
+        width: 92px;
+        height: 92px;
+        border-radius: 30px;
+        overflow: hidden;
+        background: var(--card);
+        transition: translate 0.2s;
+    }
+    .shop.t-bazaar .rounds a:hover i {
+        translate: 0 -5px;
+    }
+    .shop.t-bazaar .bz-banner {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        min-height: 290px;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: linear-gradient(100deg, #ffe23d, #ffc400);
+        color: #1a1300;
+    }
+    .shop.t-bazaar .bz-banner::before {
+        content: "";
+        position: absolute;
+        left: 24px;
+        top: 24px;
+        width: 150px;
+        height: 110px;
+        background: radial-gradient(#fff 3px, transparent 3.5px) 0 0/16px 16px;
+    }
+    .shop.t-bazaar .bz-banner .art {
+        position: relative;
+    }
+    .shop.t-bazaar .bz-banner .art img {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-bazaar .bz-banner > div {
+        position: relative;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: 14px;
+        padding: clamp(20px, 3vw, 44px);
+    }
+    .shop.t-bazaar .bz-banner h2 {
+        padding: 10px 22px;
+        border-radius: 24px;
+        background: #c40d12;
+        color: #fff;
+        font-size: clamp(26px, 3.6vw, 46px);
+    }
+    .shop.t-bazaar .bz-banner p {
+        font-size: 20px;
+        font-weight: 500;
+    }
+    .shop.t-bazaar .btn.hot {
+        background: #1a1300;
+        color: #fff;
+    }
+    .shop.t-bazaar .items {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 30px 22px;
+    }
+    .shop.t-bazaar .bz-deals {
+        background: #eaf6f4;
+    }
+    .shop.t-bazaar .bz-deals .items {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .shop.t-bazaar .bz-deals .card {
+        padding: 14px;
+        border-radius: var(--r);
+        background: #fff;
+    }
+    .shop.t-bazaar .bz-deals .time {
+        background: #fff;
+    }
+    .shop.t-bazaar .card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        height: 100%;
+    }
+    .shop.t-bazaar .card .view {
+        position: relative;
+        width: 100%;
+        border-radius: var(--r);
+        background: var(--card);
+        overflow: hidden;
+    }
+    .shop.t-bazaar .card .view a {
+        display: block;
+        height: clamp(150px, 17vw, 220px);
+        padding: 16px;
+    }
+    .shop.t-bazaar .card .view img {
+        width: 100%;
+        height: 100%;
+        transition: scale 0.3s;
+    }
+    .shop.t-bazaar .card:hover .view img {
+        scale: 1.05;
+    }
+    .shop.t-bazaar .card .badge {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        font-size: 13px;
+    }
+    .shop.t-bazaar .card h3 {
+        margin-top: 6px;
+        font: 500 16px/1.35 var(--text);
+        letter-spacing: 0;
+    }
+    .shop.t-bazaar .card .price b {
+        font-size: 18px;
+    }
+    .shop.t-bazaar .card .btn {
+        min-height: 44px;
+        margin-top: auto;
+        padding: 6px 18px;
+        font-size: 15px;
+    }
+    .shop.t-bazaar .bz-deals .card .view a {
+        height: 160px;
+        padding: 8px;
+    }
+    .shop.t-bazaar .bz-deals .card .view {
+        background: none;
+    }
+    .shop.t-bazaar .more .see-all {
+        padding: 0 24px;
+        border-radius: 99px;
+        background: var(--btn);
+        color: var(--on-btn);
+    }
+    .shop.t-bazaar .bz-foot {
+        margin-top: 24px;
+        background: #0a7f76;
+        color: #fff;
+    }
+    .shop.t-bazaar .bz-foot .wrap {
+        display: grid;
+        grid-template-columns: 1.3fr auto 1fr 1.4fr;
+        gap: 36px;
+        padding-block: 46px;
+    }
+    .shop.t-bazaar .bz-foot nav {
+        display: grid;
+        align-content: start;
+    }
+    .shop.t-bazaar .bz-foot .btn {
+        background: #15201f;
+        color: #fff;
+    }
+    @media (max-width: 1000px) {
+        .shop.t-bazaar .items,
+        .shop.t-bazaar .bz-deals .items {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .shop.t-bazaar .bz-foot .wrap {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 700px) {
+        .shop.t-bazaar .bz-top .wrap {
+            grid-template-columns: 1fr auto;
+        }
+        .shop.t-bazaar .bz-top nav {
+            grid-column: 1/-1;
+            order: 3;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .shop.t-bazaar .bz-top .search {
+            order: 4;
+        }
+        .shop.t-bazaar .items,
+        .shop.t-bazaar .bz-deals .items {
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 12px;
+        }
+        .shop.t-bazaar .bz-deals .items > :nth-child(5) {
+            display: none;
+        }
+        .shop.t-bazaar .bz-deals .card {
+            padding: 10px;
+        }
+        .shop.t-bazaar .bz-banner,
+        .shop.t-bazaar .bz-foot .wrap {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .shop.t-bazaar .bz-banner .art {
+            height: 200px;
+        }
+        .shop.t-bazaar .rounds {
+            grid-auto-columns: 96px;
+        }
+        .shop.t-bazaar .rounds i {
+            width: 76px;
+            height: 76px;
+            border-radius: 24px;
+        }
+        .shop.t-bazaar .bz-hero p a {
+            padding: 0 13px;
+        }
+    }
+    .shop.t-bazaar .bz-deals .items {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .shop.t-bazaar .bz-deals .items:not(:has(> :nth-child(4))) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .shop.t-bazaar .bz-banner .art:not(.full) {
+        background: radial-gradient(#fff 15%, #fff0 66%);
+    }
+    @media (max-width: 1000px) {
+        .shop.t-bazaar .bz-deals .items:not(:has(> :nth-child(4))) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 700px) {
+        .shop.t-bazaar .bz-deals .items,
+        .shop.t-bazaar .bz-deals .items:not(:has(> :nth-child(4))) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+}

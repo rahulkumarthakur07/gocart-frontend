@@ -1,0 +1,408 @@
+/* Orbit.jsx */
+
+@layer components {
+    .shop.t-orbit {
+        --bg: #fff;
+        --ink: #0a0a0a;
+        --accent: #0a0a0a;
+        --on-accent: #fff;
+        --btn: #0a0a0a;
+        --on-btn: #fff;
+        --card: #eceeef;
+        --line: #0a0a0a22;
+        --warn: #b3261a;
+        --star: #0a0a0a;
+        --deal: #fff;
+        --on-deal: #0a0a0a;
+        --dw: 400;
+        --ls: -0.045em;
+        --r: clamp(22px, 2.8vw, 38px);
+        --rb: 99px;
+        --rs: 16px;
+        --foot: #0a0a0a;
+        --on-foot: #fff;
+    }
+    .shop.t-orbit :is(h1, h2, .giant, .store-name) {
+        text-transform: uppercase;
+    }
+    .shop.t-orbit h1 {
+        font-size: clamp(28px, 4vw, 46px);
+    }
+    .shop.t-orbit h2 {
+        font-size: clamp(25px, 3.8vw, 48px);
+    }
+    .shop.t-orbit h3 {
+        font: 600 16px/1.3 var(--text);
+        letter-spacing: 0;
+    }
+    .shop.t-orbit .sum-title,
+    .shop.t-orbit .form-title,
+    .shop.t-orbit .sign-up h2 {
+        font-size: 20px;
+    }
+    .shop.t-orbit .logo > :is(span, h1) {
+        font-size: 16px;
+        font-weight: 400;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+    .shop.t-orbit .info h1 {
+        font-size: clamp(24px, 3vw, 36px);
+    }
+    .shop.t-orbit .or-top {
+        padding-top: 16px;
+    }
+    .shop.t-orbit .or-top .wrap {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px 20px;
+        align-items: center;
+        padding: 9px 12px 9px 20px;
+        border-radius: 26px;
+        background: var(--card);
+    }
+    .shop.t-orbit .or-top nav {
+        display: flex;
+        justify-self: center;
+        padding: 0 10px;
+        border-radius: 99px;
+        background: var(--bg);
+    }
+    .shop.t-orbit .or-top nav a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        font-weight: 500;
+    }
+    .shop.t-orbit .or-top nav a:is(:hover, [aria-current]) {
+        text-decoration: underline;
+        text-underline-offset: 6px;
+    }
+    .shop.t-orbit .acts a {
+        border: 1.5px solid var(--ink);
+        border-radius: 50%;
+    }
+    .shop.t-orbit .acts .number {
+        right: -6px;
+        top: -6px;
+        box-shadow: 0 0 0 2px var(--card);
+    }
+    .shop.t-orbit .or-hero {
+        padding-block: clamp(22px, 3vw, 42px);
+    }
+    .shop.t-orbit .or-hero .giant {
+        text-align: center;
+    }
+    .shop.t-orbit .or-hero h1 {
+        font-size: 1em;
+        line-height: 1.12;
+    }
+    .shop.t-orbit .or-hero h1 em,
+    .shop.t-orbit h2 em {
+        color: color-mix(in srgb, var(--ink) 58%, var(--bg));
+    }
+    .shop.t-orbit .set {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr 1fr;
+        grid-template-rows: 1fr auto;
+        grid-template-areas: "say lead lead" "two chip three";
+        gap: 16px;
+        margin-top: clamp(20px, 3vw, 40px);
+    }
+    .shop.t-orbit .set.bare {
+        display: block;
+        max-width: 560px;
+        margin-inline: auto;
+    }
+    .shop.t-orbit .say {
+        grid-area: say;
+        display: grid;
+        align-content: start;
+        gap: 20px;
+        padding: 8px 24px 8px 0;
+        font-size: 17px;
+    }
+    .shop.t-orbit .stripes {
+        display: flex;
+        height: 66px;
+        overflow: hidden;
+    }
+    .shop.t-orbit .stripes i {
+        flex: none;
+        background: var(--ink);
+    }
+    .shop.t-orbit .lead-shot {
+        position: relative;
+        grid-area: lead;
+    }
+    .shop.t-orbit .set .photo {
+        border-radius: var(--r);
+    }
+    .shop.t-orbit .set .photo.image {
+        height: clamp(300px, 37vw, 500px);
+    }
+    .shop.t-orbit .set .photo.image2 {
+        grid-area: two;
+        height: clamp(150px, 16vw, 220px);
+    }
+    .shop.t-orbit .set .photo.image3 {
+        grid-area: three;
+    }
+    .shop.t-orbit .set .photo img {
+        transition: scale 0.4s;
+    }
+    .shop.t-orbit .set .photo:hover img {
+        scale: 1.04;
+    }
+    .shop.t-orbit .set .image3 img {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-orbit .label {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        max-width: 60%;
+        padding: 0 20px;
+        border-radius: 99px;
+        background: var(--bg);
+        font-weight: 600;
+    }
+    .shop.t-orbit .label:empty,
+    .shop.t-orbit .label:has(> :empty:only-child) {
+        display: none;
+    }
+    .shop.t-orbit .l1 {
+        left: 20px;
+        top: 20px;
+    }
+    .shop.t-orbit .l2 {
+        right: 20px;
+        bottom: 20px;
+    }
+    .shop.t-orbit .chip-tile {
+        grid-area: chip;
+        display: grid;
+        align-content: space-between;
+        padding: 20px;
+        border-radius: var(--r);
+        background: var(--ink);
+        color: var(--bg);
+    }
+    .shop.t-orbit .chip-tile b {
+        font-size: 19px;
+    }
+    .shop.t-orbit .chip-tile > i {
+        display: flex;
+        justify-content: flex-end;
+        gap: 5px;
+        margin-top: 12px;
+    }
+    .shop.t-orbit .chip-tile i i {
+        height: 44px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    .shop.t-orbit .chip-tile i i:nth-child(1) {
+        width: 4px;
+    }
+    .shop.t-orbit .chip-tile i i:nth-child(2) {
+        width: 9px;
+    }
+    .shop.t-orbit .chip-tile i i:nth-child(3) {
+        width: 15px;
+    }
+    .shop.t-orbit .chip-tile i i:nth-child(4) {
+        width: 21px;
+    }
+    .shop.t-orbit .chip-tile i i:nth-child(5) {
+        width: 27px;
+    }
+    .shop.t-orbit .or-story > div {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: clamp(20px, 3.4vw, 48px);
+        align-items: end;
+    }
+    .shop.t-orbit .or-story .photo {
+        height: clamp(260px, 33vw, 440px);
+        border-radius: var(--r);
+    }
+    .shop.t-orbit .or-story > div > div:last-child {
+        display: grid;
+        justify-items: start;
+        gap: 22px;
+        font-size: 17px;
+    }
+    .shop.t-orbit .or-feature {
+        margin-block: 20px;
+        padding-block: clamp(32px, 5vw, 70px);
+        background: var(--card);
+    }
+    .shop.t-orbit .or-feature .wrap {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 26px clamp(20px, 3vw, 44px);
+    }
+    .shop.t-orbit .or-feature h2 {
+        grid-column: 1/-1;
+        max-width: 16ch;
+    }
+    .shop.t-orbit .or-feature .photo {
+        border-radius: var(--r);
+        background: var(--bg);
+    }
+    .shop.t-orbit .or-feature .big {
+        min-height: clamp(320px, 40vw, 540px);
+    }
+    .shop.t-orbit .or-feature .big img {
+        position: absolute;
+        inset: 0;
+    }
+    .shop.t-orbit .or-feature .side {
+        display: grid;
+        align-content: space-between;
+        justify-items: start;
+        gap: 20px;
+        font-size: 17px;
+    }
+    .shop.t-orbit .or-feature .side .photo {
+        width: 100%;
+        height: clamp(200px, 20vw, 280px);
+    }
+    .shop.t-orbit .items {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .shop.t-orbit .card .view {
+        position: relative;
+        border-radius: var(--r);
+        background: var(--card);
+        overflow: hidden;
+    }
+    .shop.t-orbit .card .view a {
+        display: block;
+        height: clamp(190px, 24vw, 310px);
+        padding: 9%;
+    }
+    .shop.t-orbit .card .view img {
+        width: 100%;
+        height: 100%;
+        transition:
+            scale 0.3s,
+            rotate 0.3s;
+    }
+    .shop.t-orbit .card:hover .view img {
+        scale: 1.07;
+        rotate: -4deg;
+    }
+    .shop.t-orbit .card .badge {
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        border-radius: 99px;
+    }
+    .shop.t-orbit .card h3 {
+        margin: 14px 0 2px;
+    }
+    .shop.t-orbit .line1 {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 12px;
+    }
+    .shop.t-orbit .line1 > span:first-child {
+        color: color-mix(in srgb, var(--ink) 66%, var(--bg));
+    }
+    .shop.t-orbit .or-foot {
+        margin-top: 30px;
+        background: #0a0a0a;
+        color: #fff;
+    }
+    .shop.t-orbit .or-foot .wrap:first-child {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr auto;
+        gap: 34px;
+        padding-block: 50px 26px;
+    }
+    .shop.t-orbit .or-foot nav {
+        display: grid;
+        align-content: start;
+    }
+    .shop.t-orbit .or-foot .btn {
+        background: #fff;
+        color: #0a0a0a;
+    }
+    .shop.t-orbit .or-foot .giant {
+        font-family: var(--display);
+        letter-spacing: -0.05em;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-align: center;
+    }
+    @media (max-width: 860px) {
+        .shop.t-orbit .or-top .wrap {
+            grid-template-columns: 1fr auto;
+        }
+        .shop.t-orbit .or-top nav {
+            grid-column: 1/-1;
+            order: 3;
+            justify-self: stretch;
+            justify-content: space-between;
+        }
+        .shop.t-orbit .or-top nav a {
+            padding: 0 6px;
+        }
+        .shop.t-orbit .set {
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas: "lead lead" "say say" "two two" "chip three";
+            grid-template-rows: none;
+        }
+        .shop.t-orbit .say {
+            padding: 6px 0;
+        }
+        .shop.t-orbit .set .photo.image3 {
+            min-height: 170px;
+        }
+        .shop.t-orbit .items {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 700px) {
+        .shop.t-orbit .or-story > div,
+        .shop.t-orbit .or-feature .wrap,
+        .shop.t-orbit .or-foot .wrap:first-child {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .shop.t-orbit .label {
+            min-height: 44px;
+            padding: 0 15px;
+        }
+        .shop.t-orbit .card .badge {
+            left: 10px;
+            top: 10px;
+        }
+        .shop.t-orbit .chip-tile {
+            padding: 16px;
+        }
+    }
+    .shop.t-orbit .say {
+        align-content: space-between;
+    }
+    @media (max-width: 420px) {
+        .shop.t-orbit .logo > :is(span, h1) {
+            font-size: 13px;
+        }
+        .shop.t-orbit .or-top .acts {
+            gap: 3px;
+        }
+        .shop.t-orbit .or-top .wrap {
+            padding-left: 14px;
+            column-gap: 10px;
+        }
+    }
+    .shop.t-orbit .or-story > .plain {
+        grid-template-columns: minmax(0, 60ch);
+    }
+}

@@ -28,7 +28,7 @@ const filters = [{ label: 'Any state', options: [
 ] }]
 const kinds = { published: 'Published', reverted: 'Went back', unpublished: 'Unpublished', changed: 'Changed', refused: 'Refused', control: 'Admin' }
 const when = (date) => new Date(date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-const looks = { null: 'Standard', playful: 'Playful', loom: 'Loom', stride: 'Stride', blocks: 'Blocks', notch: 'Notch', bloom: 'Bloom', market: 'Market', drop: 'Drop' }
+const looks = { null: 'Standard', playful: 'Playful', loom: 'Loom', stride: 'Stride', blocks: 'Blocks', notch: 'Notch', bloom: 'Bloom', market: 'Market', drop: 'Drop', shelf: 'Shelf', frame: 'Frame', story: 'Story', arena: 'Arena', orbit: 'Orbit', volt: 'Volt', diya: 'Diya', haven: 'Haven', bazaar: 'Bazaar' }
 
 const Row = ({ title, text, ...toggle }) => (
     <div className="flex items-start justify-between gap-4">

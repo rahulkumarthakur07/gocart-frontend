@@ -1,0 +1,478 @@
+/* Diya.jsx */
+
+@layer components {
+    .shop.t-diya {
+        --bg: #fff;
+        --ink: #211a16;
+        --accent: #b8161f;
+        --on-accent: #fff;
+        --btn: #b8161f;
+        --on-btn: #fff;
+        --card: #f7f3ee;
+        --line: #211a1624;
+        --warn: #a01119;
+        --star: #c98500;
+        --deal: #ffd25e;
+        --on-deal: #211a16;
+        --dw: 650;
+        --ls: -0.01em;
+        --r: 14px;
+        --rb: 99px;
+        --rs: 10px;
+        --foot: #fdeccd;
+        font-size: 17px;
+    }
+    .shop.t-diya h1 {
+        font-size: clamp(38px, 5.4vw, 68px);
+    }
+    .shop.t-diya .mini {
+        background: var(--accent);
+        color: var(--on-accent);
+        text-align: center;
+    }
+    .shop.t-diya .mini > * {
+        padding-block: 7px;
+    }
+    .shop.t-diya .mandala {
+        position: absolute;
+        width: clamp(230px, 30vw, 420px);
+        fill: none;
+        stroke: #a35f00;
+        stroke-width: 0.9;
+        opacity: 0.42;
+        pointer-events: none;
+    }
+    .shop.t-diya .dy-hero {
+        background: linear-gradient(105deg, #fdd26c, #fbe3a8 45%, #f3ac33);
+    }
+    .shop.t-diya .dy-hero .m1 {
+        right: -70px;
+        top: -90px;
+    }
+    .shop.t-diya .dy-hero .wrap {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1.05fr;
+        gap: 24px;
+        align-items: center;
+        min-height: clamp(380px, 38vw, 520px);
+        padding-block: 30px;
+    }
+    .shop.t-diya .dy-hero .wrap > div:first-child {
+        display: grid;
+        justify-items: start;
+        gap: 18px;
+    }
+    .shop.t-diya .dy-hero em {
+        color: #9e1018;
+    }
+    .shop.t-diya .dy-hero .art {
+        position: relative;
+        height: clamp(270px, 32vw, 440px);
+    }
+    .shop.t-diya .dy-hero .art::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        left: 8%;
+        right: 8%;
+        bottom: 0;
+        height: 16%;
+        border-radius: 50%;
+        background: #8a4a0036;
+        filter: blur(10px);
+    }
+    .shop.t-diya .dy-hero .art img {
+        position: relative;
+        z-index: 1;
+    }
+    .shop.t-diya .dy-hero.own .art::after {
+        display: none;
+    }
+    .shop.t-diya .dy-hero.own .fills {
+        border-radius: 20px;
+    }
+    .shop.t-diya .squares {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .shop.t-diya .squares a {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+        text-align: center;
+    }
+    .shop.t-diya .squares i {
+        aspect-ratio: 1;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: #fbe9c6;
+    }
+    .shop.t-diya .squares a:nth-child(even) i {
+        background: #f8d9d2;
+    }
+    .shop.t-diya .squares a:nth-child(3n) i {
+        background: #dcebdf;
+    }
+    .shop.t-diya .squares img {
+        transition: scale 0.3s;
+    }
+    .shop.t-diya .squares a:hover img {
+        scale: 1.06;
+    }
+    .shop.t-diya .squares b {
+        line-height: 1.25;
+    }
+    .shop.t-diya .card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        height: 100%;
+    }
+    .shop.t-diya .card .view {
+        position: relative;
+        width: 100%;
+        margin-bottom: 12px;
+        border-radius: var(--r);
+        background: var(--card);
+        overflow: hidden;
+    }
+    .shop.t-diya .card .view a {
+        display: block;
+        height: clamp(180px, 23vw, 290px);
+        padding: 20px;
+    }
+    .shop.t-diya .card .view img {
+        width: 100%;
+        height: 100%;
+        transition: scale 0.3s;
+    }
+    .shop.t-diya .card:hover .view img {
+        scale: 1.05;
+    }
+    .shop.t-diya .card .badge {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+    }
+    .shop.t-diya .card h3 {
+        font-size: 19px;
+        font-weight: 600;
+    }
+    .shop.t-diya .card .price {
+        margin-block: 2px 12px;
+    }
+    .shop.t-diya .card .btn {
+        min-height: 44px;
+        margin-top: auto;
+        border: 1.5px solid var(--accent);
+        background: transparent;
+        color: #a8121a;
+    }
+    .shop.t-diya .card .btn:not(.quiet):hover:not(:disabled) {
+        filter: none;
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+    .shop.t-diya .card .btn.quiet {
+        border-color: var(--line);
+        color: var(--ink);
+    }
+    .shop.t-diya .items {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .shop.t-diya .slide {
+        grid-auto-columns: minmax(235px, 31.5%);
+    }
+    .shop.t-diya .dy-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 28px;
+    }
+    .shop.t-diya .lead {
+        margin: 14px 0 0;
+    }
+    .shop.t-diya .timer .time {
+        background: #fdeccd;
+    }
+    .shop.t-diya .tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .shop.t-diya .tile {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        background: #ffcf33;
+    }
+    .shop.t-diya .tile .words {
+        order: 0;
+        align-content: start;
+        background: #fff8de;
+        padding: 18px;
+        min-height: 118px;
+    }
+    .shop.t-diya .tile .words b {
+        font-size: 23px;
+        color: #6d4d00;
+    }
+    .shop.t-diya .tile .art {
+        min-height: 230px;
+    }
+    .shop.t-diya .tile.n2 {
+        background: #e88a4d;
+    }
+    .shop.t-diya .tile.n2 .words {
+        background: #ffe3dc;
+    }
+    .shop.t-diya .tile.n2 b {
+        color: #94131b;
+    }
+    .shop.t-diya .tile.n3 {
+        background: #c69a72;
+    }
+    .shop.t-diya .tile.n3 .words {
+        background: #f3e6d6;
+    }
+    .shop.t-diya .tile.n3 b {
+        color: #6b3f16;
+    }
+    .shop.t-diya .tile.n4 {
+        background: #63c5e6;
+    }
+    .shop.t-diya .tile.n4 .words {
+        background: #d9f4ff;
+    }
+    .shop.t-diya .tile.n4 b {
+        color: #0d5a78;
+    }
+    .shop.t-diya .tiles:not(:has(> :nth-child(4))) {
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+    .shop.t-diya .dy-banner {
+        position: relative;
+        overflow: hidden;
+        margin-block: 30px;
+        padding-block: clamp(48px, 6vw, 84px);
+        background: linear-gradient(#a9d3bd, #f8d288 58%, #eeaa3c);
+        -webkit-mask:
+            radial-gradient(circle 15px at 50% 15px, #000 98%, #0000) 0 0/30px
+                30px repeat-x,
+            radial-gradient(circle 15px at 50% 15px, #000 98%, #0000) 0
+                100%/30px 30px repeat-x,
+            linear-gradient(#000, #000) 0 50%/100% calc(100% - 30px) no-repeat;
+        mask:
+            radial-gradient(circle 15px at 50% 15px, #000 98%, #0000) 0 0/30px
+                30px repeat-x,
+            radial-gradient(circle 15px at 50% 15px, #000 98%, #0000) 0
+                100%/30px 30px repeat-x,
+            linear-gradient(#000, #000) 0 50%/100% calc(100% - 30px) no-repeat;
+    }
+    .shop.t-diya .dy-banner .mandala {
+        stroke: #fff;
+        stroke-width: 1.6;
+        opacity: 0.85;
+        top: 50%;
+        translate: 0 -50%;
+    }
+    .shop.t-diya .dy-banner .m1 {
+        left: -150px;
+    }
+    .shop.t-diya .dy-banner .m2 {
+        right: -150px;
+    }
+    .shop.t-diya .dy-banner .wrap {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+    }
+    .shop.t-diya .dy-banner h2 {
+        font-size: clamp(30px, 4.4vw, 52px);
+        color: #94131b;
+    }
+    .shop.t-diya .dy-banner .stage {
+        position: relative;
+        width: min(520px, 80%);
+        height: clamp(220px, 27vw, 350px);
+    }
+    .shop.t-diya .dy-banner .stage:not(.full)::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 24%;
+        border-radius: 50%;
+        background: linear-gradient(#ffe7ad, #c07a12);
+    }
+    .shop.t-diya .dy-banner .stage img {
+        position: relative;
+        padding: 0 0 9%;
+    }
+    .shop.t-diya .dy-banner .full img {
+        padding: 0;
+        border-radius: 18px;
+    }
+    .shop.t-diya .chips [aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+    }
+    .shop.t-diya .dy-words {
+        padding-block: clamp(28px, 4vw, 54px);
+        background: #fdeccd;
+    }
+    .shop.t-diya .dy-words .slide {
+        grid-auto-columns: 100%;
+    }
+    .shop.t-diya .dy-words figure {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #fff;
+    }
+    .shop.t-diya .dy-words figure > div:first-child {
+        display: grid;
+        align-content: center;
+        gap: 18px;
+        padding: clamp(22px, 4vw, 56px);
+    }
+    .shop.t-diya .dy-words blockquote {
+        font-size: clamp(21px, 2.5vw, 32px);
+        line-height: 1.35;
+        font-weight: 550;
+    }
+    .shop.t-diya .dy-words figcaption a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .shop.t-diya .dy-words .photo {
+        background: #f6b325;
+        min-height: 340px;
+    }
+    .shop.t-diya .dy-words .photo a,
+    .shop.t-diya .dy-words .photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+    .shop.t-diya .dy-words .photo img {
+        padding: 10%;
+        mix-blend-mode: multiply;
+    }
+    .shop.t-diya .dy-words .star-off {
+        fill: #0002;
+    }
+    .shop.t-diya .dy-facts li {
+        flex-direction: column;
+        text-align: center;
+    }
+    .shop.t-diya .dy-facts svg {
+        width: 84px;
+        height: 84px;
+        padding: 24px;
+        border-radius: 50%;
+        background: #fdeccd;
+        color: #a8121a;
+    }
+    .shop.t-diya .dy-foot {
+        background: var(--card);
+    }
+    .shop.t-diya .dy-foot .wrap {
+        display: grid;
+        grid-template-columns: 1.3fr auto 1fr 1.4fr;
+        gap: 36px;
+        padding-block: 48px;
+    }
+    .shop.t-diya .dy-foot nav {
+        display: grid;
+        align-content: start;
+    }
+    @media (max-width: 1000px) {
+        .shop.t-diya .tiles {
+            grid-template-columns: 1fr 1fr;
+        }
+        .shop.t-diya .dy-foot .wrap {
+            grid-template-columns: 1fr 1fr;
+        }
+        .shop.t-diya .squares {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 700px) {
+        .shop.t-diya .dy-hero .wrap,
+        .shop.t-diya .dy-words figure,
+        .shop.t-diya .dy-foot .wrap {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .shop.t-diya .dy-hero .art {
+            height: 270px;
+        }
+        .shop.t-diya .items {
+            grid-template-columns: 1fr 1fr;
+        }
+        .shop.t-diya .card .view a {
+            padding: 12px;
+            height: 170px;
+        }
+        .shop.t-diya .card h3 {
+            font-size: 17px;
+        }
+        .shop.t-diya .slide {
+            grid-auto-columns: 64%;
+        }
+        .shop.t-diya .dy-words .photo {
+            min-height: 240px;
+        }
+        .shop.t-diya .dy-banner .mandala {
+            opacity: 0.4;
+        }
+        .shop.t-diya .tiles {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .shop.t-diya .tile .words {
+            padding: 13px;
+            min-height: 104px;
+        }
+        .shop.t-diya .tile .words b {
+            font-size: 20px;
+        }
+        .shop.t-diya .tile .art {
+            min-height: 150px;
+        }
+        .shop.t-diya .squares {
+            gap: 12px;
+        }
+    }
+    .shop.t-diya .btn {
+        padding-top: 12px;
+    }
+    .shop.t-diya .chips button {
+        padding-top: 10px;
+    }
+    .shop.t-diya .badge {
+        padding-top: 7px;
+    }
+    .shop.t-diya .tile.n1 {
+        background: #ffe08a;
+    }
+    .shop.t-diya .tile.n2 {
+        background: #f8c09c;
+    }
+    .shop.t-diya .tile.n3 {
+        background: #e4c9ae;
+    }
+    .shop.t-diya .tile.n4 {
+        background: #b4e3f4;
+    }
+    .shop.t-diya .dy-words .photo {
+        background: #ffdc85;
+    }
+    .shop.t-diya .dy-hero.bare .wrap {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 300px;
+    }
+}
