@@ -161,7 +161,7 @@ export default function Dashboard() {
                 </div>
                 <div className="contents min-w-0 flex-col gap-5 xl:flex">
                     {waiting.length > 0 && (
-                        <section data-tour="todo" className="min-w-0 rounded-xl bg-[#0b3d22] p-5 text-green-100 max-xl:order-first">
+                        <section data-tour="todo" className="min-w-0 rounded-xl bg-forest p-5 text-green-100 max-xl:order-first">
                             <h2 className="text-lg font-semibold text-white">Waiting for you</h2>
                             <ul className="mt-3 divide-y divide-white/10">
                                 {waiting.map(({ label, count, href, note }) => (
