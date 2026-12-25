@@ -99,10 +99,11 @@ const CheckoutCode = ({ checkout, resend, onVerified, onSent, onClose, look = di
 }
 
 // Sends a code by SMS and returns the checkout it is for. order is what is about to be placed:
-// { phone, email, cart, address or addressId }. previousId is that of the code before.
+// { phone, email, cart, address or addressId }. Without an SMS it is verified at once, when the
+// account has confirmed this number before. previousId is that of the code before.
 export async function sendCode(order, previousId) {
-    const { verificationId, phone, expiresIn, resendIn } = await api('/api/checkout/phone', { method: 'POST', body: { ...order, previousId } })
-    return { id: verificationId, phone, verified: false, until: Date.now() + expiresIn * 1000, resendAt: Date.now() + resendIn * 1000 }
+    const { verificationId, phone, verified = false, expiresIn, resendIn } = await api('/api/checkout/phone', { method: 'POST', body: { ...order, previousId } })
+    return { id: verificationId, phone, verified, until: Date.now() + expiresIn * 1000, resendAt: Date.now() + resendIn * 1000 }
 }
 
 export default CheckoutCode

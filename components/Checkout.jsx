@@ -13,6 +13,7 @@ import Link from "@/components/Link"
 import Loading from "@/components/Loading"
 import OrderSummary, { marketplace } from "@/components/OrderSummary"
 import ProductImage from "@/components/ProductImage"
+import ProviderLogo from "@/components/providers/logos"
 import Required from "@/components/Required"
 import { api } from "@/lib/api"
 import { askAccount, useUser } from "@/lib/account"
@@ -20,11 +21,13 @@ import { byStore, issueText, useCartQuote } from "@/lib/cart-quote"
 import { cartPathOf, checkoutError, savedCheckout, saveCheckout, storeSlugOf } from "@/lib/checkout"
 import { clearCart } from "@/lib/features/cart/cartSlice"
 import { productsChanged } from "@/lib/features/product/productSlice"
+import { awaitPurchase, trackCartStep } from "@/lib/ga"
 import { formatMoney } from "@/lib/money"
 import { rememberOrder } from "@/lib/my-orders"
 import { useNavigate } from "@/lib/navigation"
 import { optionText } from "@/lib/options"
 import { nepaliMobile } from "@/lib/phone"
+import { followPayment, keepQr, methodTexts } from "@/lib/payments"
 import { EMAIL, useValidation } from "@/lib/validation"
 import { forgetLinks, linksFor } from "@/lib/share-links"
 
@@ -59,6 +62,10 @@ const Checkout = () => {
     const [phone, setPhone] = useState('')
     const { errors, setErrors, form: formProps, check } = useValidation()
     const [placing, setPlacing] = useState(false)
+    // The ways to pay for these stores, from the API. Cash on delivery is always one.
+    const [methods, setMethods] = useState([])
+    const [chosenMethod, setChosenMethod] = useState('COD')
+    const method = methods.some((item) => item.method === chosenMethod) ? chosenMethod : 'COD'
     // Set at once, so a second click finds it before the button is drawn again.
     const busy = useRef(false)
     const done = useRef(false)
@@ -70,6 +77,9 @@ const Checkout = () => {
     const digits = nepaliMobile(phone)
     const isCurrent = Boolean(checkout && checkout.until > Date.now() && checkout.phone === digits)
     const isConfirmed = isCurrent && checkout.verified
+    // Confirmed with this account before. Only says so: the API decides whether an SMS is needed.
+    const [provenPhone, setProvenPhone] = useState(null)
+    const knownNumber = Boolean(digits) && digits === provenPhone
     // One that is gone, for example after signing out, is not chosen any more.
     const addressId = pickedAddress === '' ? '' : (addresses.find(({ id }) => id === pickedAddress) ?? addresses[0])?.id ?? ''
 
@@ -91,11 +101,31 @@ const Checkout = () => {
         if (!user) return
         setEmail((current) => current || user.email)
         setName((current) => current || user.name)
+        api('/api/account').then((account) => {
+            const known = nepaliMobile(account.phone)
+            if (known) setPhone((current) => current || `+977 ${known}`)
+            setProvenPhone(account.phoneVerified ? known : null)
+        }).catch(() => {})
     }, [user])
+    useEffect(() => { if (user === null) setProvenPhone(null) }, [user])
     useEffect(() => {
         const known = addresses[0] && nepaliMobile(addresses[0].phone)
         if (known) setPhone((current) => current || `+977 ${known}`)
     }, [addresses])
+
+    const storeKey = quote?.stores.map(({ id }) => id).sort().join()
+    useEffect(() => {
+        if (!storeKey) return
+        let current = true
+        api(`/api/payments/methods?stores=${storeKey}`).then((data) => current && setMethods(data.methods)).catch(() => {})
+        return () => { current = false }
+    }, [storeKey])
+    const started = useRef(false)
+    useEffect(() => {
+        if (!quote?.items.length || started.current) return
+        started.current = true
+        trackCartStep('begin_checkout', quote)
+    }, [quote])
 
     const refuse = (what, message) => {
         setErrors({ [what]: message })
@@ -125,6 +155,8 @@ const Checkout = () => {
         if (busy.current) return
         if (!quote.canCheckout) return toast.error('Some items are not available. Update your cart first.')
         if (!check(event.currentTarget)) return
+        trackCartStep('add_shipping_info', quote)
+        trackCartStep('add_payment_info', quote, { payment_type: method })
         if (isConfirmed) return placeOrder(checkout)
         // The code that was sent a moment ago still works.
         if (isCurrent) { setCheckout(checkout); return setAskingCode(true) }
@@ -132,7 +164,11 @@ const Checkout = () => {
         busy.current = true
         setPlacing(true)
         try {
-            await askCode(checkout?.id)
+            const sent = await askCode(checkout?.id)
+            if (sent.verified) {
+                busy.current = false
+                return placeOrder(sent)
+            }
             setAskingCode(true)
         } catch (error) {
             const reason = error.data?.reason
@@ -158,7 +194,7 @@ const Checkout = () => {
                     verificationId: confirmed.id,
                     ...order(),
                     phone: confirmed.phone,
-                    paymentMethod: 'COD',
+                    paymentMethod: method,
                     couponCode: quote.coupon?.code,
                     expectedTotals: quote.stores.map(({ id, total, currency }) => ({ storeId: id, total, currency: currency.code })),
                     ...linksFor(storeIds),
@@ -166,11 +202,20 @@ const Checkout = () => {
             })
             done.current = true
             rememberOrder(placed)
+            awaitPurchase(placed.number)
             setCheckout(null)
             forgetLinks(storeIds)
             removeCoupon({ quiet: true })
             dispatch(clearCart())
             dispatch(productsChanged())
+            // The order waits for its payment. Whatever goes wrong now, its page lets the shopper pay.
+            if (placed.pay) {
+                toast.dismiss(pending)
+                if (placed.pay.error) toast.error(placed.pay.error)
+                else if (followPayment(placed.pay)) return
+                else keepQr(placed.number, placed.pay.action.text)
+                return navigate(`/orders/${placed.number}`, { replace: true })
+            }
             toast.success('Order placed', { id: pending })
             // The cart is empty now: "back" skips this page.
             navigate(`/orders/${placed.number}?placed=1`, { replace: true })
@@ -212,7 +257,7 @@ const Checkout = () => {
                                     <label htmlFor="checkout-phone">Mobile number<Required /></label>
                                     <PhoneInput mobile nepalOnly id="checkout-phone" name="phone" value={phone} onChange={setPhone} disabled={placing} placeholder="98XXXXXXXX" className={`${field} h-11.5 p-0! focus-within:border-green-500`} required {...errorProps(errors, 'phone')} />
                                     <FieldError errors={errors} name="phone" />
-                                    {!errors.phone && <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${isConfirmed ? 'text-green-600' : 'text-slate-400'}`}>{isConfirmed ? <><CheckCircle2Icon size={14} /> Confirmed</> : 'We send an SMS with a code here to confirm your order.'}</p>}
+                                    {!errors.phone && <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${isConfirmed || knownNumber ? 'text-green-600' : 'text-slate-400'}`}>{isConfirmed || knownNumber ? <><CheckCircle2Icon size={14} /> Confirmed</> : 'We send an SMS with a code here to confirm your order.'}</p>}
                                 </div>
                                 <div>
                                     <label className="block">Email<Required />
@@ -245,8 +290,19 @@ const Checkout = () => {
                         </Section>
 
                         <Section title="Payment">
-                            <label className="flex items-center gap-2 text-slate-700"><input type="radio" name="payment" checked readOnly className="accent-green-700" /> Cash on delivery</label>
-                            {groups.length > 1 && <p className="mt-1.5 text-xs text-slate-400">You pay each store when its delivery arrives.</p>}
+                            <div role="radiogroup" aria-label="Payment" className="space-y-3">
+                                {(methods.length ? methods : [{ method: 'COD', name: 'Cash on delivery', description: 'Pay when the order arrives.' }]).map((item) => (
+                                    <label key={item.method} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3.5 ${method === item.method ? 'border-green-600 bg-green-50/60' : 'border-slate-200'}`}>
+                                        <input type="radio" name="payment" checked={method === item.method} disabled={placing} onChange={() => setChosenMethod(item.method)} className="accent-green-700" />
+                                        <span className="min-w-0 flex-1">
+                                            <span className="font-medium text-slate-700">{item.name}</span>{item.sandbox && <span className="ml-2 text-xs font-medium text-amber-600">Test mode</span>}
+                                            <span className="block text-xs text-slate-500">{item.method === 'COD' && groups.length > 1 ? 'You pay each store when its delivery arrives.' : methodTexts[item.method] ?? item.description}</span>
+                                        </span>
+                                        {item.method !== 'COD' && <ProviderLogo id={item.key} size={32} />}
+                                    </label>
+                                ))}
+                            </div>
+                            {method !== 'COD' && <p className="mt-3 text-xs text-slate-500">{groups.length > 1 ? 'You pay for all stores at once. ' : ''}We place your order and take you to the payment. You have one hour to pay.</p>}
                         </Section>
 
                         <Section title="Your order">
@@ -278,8 +334,8 @@ const Checkout = () => {
                     <div className="w-full lg:sticky lg:top-6 lg:w-[340px]">
                         <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon}>
                             {!quote.canCheckout && <p className="mb-3 text-xs text-red-500">Some items are not available. <Link href={cartPath} className="underline">Update your cart</Link></p>}
-                            <button form="checkout" disabled={placing || !quote.canCheckout} className={`w-full text-white transition-all active:scale-95 disabled:opacity-60 ${marketplace.button}`}>{placing ? 'One moment...' : 'Confirm order'}</button>
-                            {!isConfirmed && <p className="mt-2 text-center text-xs text-slate-400">Next: enter the code from the SMS.</p>}
+                            <button form="checkout" disabled={placing || !quote.canCheckout} className={`w-full text-white transition-all active:scale-95 disabled:opacity-60 ${marketplace.button}`}>{placing ? 'One moment...' : method === 'COD' ? 'Confirm order' : 'Confirm and pay'}</button>
+                            {!isConfirmed && !knownNumber && <p className="mt-2 text-center text-xs text-slate-400">Next: enter the code from the SMS.</p>}
                         </OrderSummary>
                     </div>
                 </div>

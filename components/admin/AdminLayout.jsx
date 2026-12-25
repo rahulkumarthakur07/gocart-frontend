@@ -2,14 +2,15 @@
 import { useEffect, useState } from "react"
 import Loading from "../Loading"
 import Link from "@/components/Link"
-import { ArrowRightIcon, CreditCardIcon, HistoryIcon, HomeIcon, LayersIcon, LayoutListIcon, LayoutTemplateIcon, MailIcon, PlugIcon, SettingsIcon, ShieldCheckIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TicketPercentIcon, Undo2Icon, UsersIcon } from "lucide-react"
+import { ArrowRightIcon, CreditCardIcon, HistoryIcon, HomeIcon, LayersIcon, LifeBuoyIcon, WalletIcon, LayoutListIcon, LayoutTemplateIcon, MailIcon, PlugIcon, SettingsIcon, ShieldCheckIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TicketPercentIcon, Undo2Icon, UsersIcon } from "lucide-react"
 import DashboardShell from "../dashboard/DashboardShell"
+import { useLoaded } from "@/lib/loaded"
 import { fetchCurrentUser, getStoredUser, getToken, loginPath } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
 
 const adminLinks = [
     { name: 'Dashboard', href: '/admin', icon: HomeIcon },
-    { name: 'Vendors', href: '/admin/stores', paths: ['/admin/approve'], icon: StoreIcon, group: 'Marketplace' },
+    { name: 'Vendors', href: '/admin/stores', paths: ['/admin/approve', '/admin/stores/'], icon: StoreIcon, group: 'Marketplace' },
     { name: 'Customers', href: '/admin/customers', icon: UsersIcon, group: 'Marketplace' },
     { name: 'Users & roles', href: '/admin/users', icon: ShieldCheckIcon, group: 'Marketplace' },
     // The page of the shared categories has no item of its own, but keeps working.
@@ -17,12 +18,14 @@ const adminLinks = [
     { name: 'Reviews', href: '/admin/reviews', icon: StarIcon, group: 'Catalog' },
     { name: 'Orders', href: '/admin/orders', icon: LayoutListIcon, group: 'Sales' },
     { name: 'Returns', href: '/admin/returns', icon: Undo2Icon, group: 'Sales' },
+    { name: 'Payments', href: '/admin/payments', icon: WalletIcon, group: 'Sales' },
     { name: 'Coupons', href: '/admin/coupons', icon: TicketPercentIcon, group: 'Marketing' },
     { name: 'Newsletter', href: '/admin/newsletter', icon: MailIcon, group: 'Marketing' },
     { name: 'Templates', href: '/admin/templates', paths: ['/admin/templates/'], icon: LayoutTemplateIcon, group: 'Storefronts' },
     { name: 'Plans & pricing', href: '/admin/plans', icon: LayersIcon, group: 'Plans' },
     { name: 'Subscriptions', href: '/admin/subscriptions', icon: CreditCardIcon, group: 'Plans' },
-    { name: 'Integrations', href: '/admin/integrations', paths: ['/admin/integrations/'], icon: PlugIcon, group: 'Plans' },
+    { name: 'Store apps', href: '/admin/integrations', paths: ['/admin/integrations/'], icon: PlugIcon, group: 'Plans' },
+    { name: 'Support tickets', href: '/admin/support', icon: LifeBuoyIcon, group: 'Platform' },
     { name: 'Settings', href: '/admin/settings', paths: ['/admin/settings/'], icon: SettingsIcon, group: 'Platform' },
     { name: 'Activity', href: '/admin/activity', icon: HistoryIcon, group: 'Platform' },
 ]
@@ -54,12 +57,21 @@ const AdminLayout = ({ children }) => {
         fetchIsAdmin()
     }, [])
 
+    const { data: support } = useLoaded(user?.role === 'ADMIN' && '/api/admin/support/unread')
+    const { data: home } = useLoaded(user?.role === 'ADMIN' && '/api/admin/dashboard')
+    const unread = support?.unread ?? 0
+
     return loading ? (
         <Loading />
     ) : user?.role === 'ADMIN' ? (
         <DashboardShell
             badge="Admin"
-            links={adminLinks}
+            links={adminLinks.map((link) => link.href === '/admin/support' ? { ...link, count: unread } : link)}
+            waiting={[
+                { label: 'Tickets to answer', count: unread, href: '/admin/support?status=ACTIVE' },
+                { label: 'Store applications', count: home?.pendingStores ?? 0, href: '/admin/approve' },
+                { label: 'Plan requests', count: home?.planRequests ?? 0, href: '/admin/subscriptions' },
+            ]}
             profile={{ name: user.name, email: user.email, image: user.image }}
         >
             {children}

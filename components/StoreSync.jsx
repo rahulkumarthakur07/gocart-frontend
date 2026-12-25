@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 import toast from "react-hot-toast"
 import { useDispatch, useSelector } from "react-redux"
 import { api } from "@/lib/api"
-import { clearSession, getToken } from "@/lib/auth-client"
+import { clearSession, getImpersonation, getToken } from "@/lib/auth-client"
 import { setAddresses } from "@/lib/features/address/addressSlice"
 import { setCart } from "@/lib/features/cart/cartSlice"
 import { fetchCurrencies } from "@/lib/features/currency/currencySlice"
@@ -49,6 +49,7 @@ export default function StoreSync() {
             localStorage.setItem(GUEST_CART_KEY, next)
             return
         }
+        if (getImpersonation()) return
         // One save at a time, so an older cart never overwrites a newer one.
         saving.current = saving.current
             .then(() => api('/api/cart', { method: 'PUT', token, body: { cart: cartItems } }))
@@ -85,7 +86,8 @@ export default function StoreSync() {
                 return
             }
             try {
-                const guest = readGuestCart()
+                // The cart of an admin does not go into the vendor's account.
+                const guest = getImpersonation() ? {} : readGuestCart()
                 let { cart } = await api('/api/cart', { token })
                 if (getToken() !== token) return
                 if (Object.keys(guest).length) {
@@ -105,7 +107,7 @@ export default function StoreSync() {
                 dispatch(setRatings(ratings))
                 show(cart)
             } catch (error) {
-                if (error.status === 401 && getToken() === token) clearSession()
+                if (error.status === 401 && getToken() === token && !getImpersonation()) clearSession()
                 else console.error('Could not load your cart:', error.message)
             } finally {
                 if (loadingFor.current === token) loadingFor.current = undefined

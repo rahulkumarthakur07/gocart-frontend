@@ -10,13 +10,18 @@ import Plans from "@/components/landing/Plans";
 import ShopShowcase from "@/components/landing/ShopShowcase";
 import Testimonials from "@/components/landing/Testimonials";
 import { api } from "@/lib/api";
+import { useTawk } from "@/lib/tawk";
 
 export default function Home() {
 
     const [plans, setPlans] = useState([])
+    // Only this page has the chat of the marketplace. Admins set it up under Settings.
+    const [chat, setChat] = useState(null)
+    useTawk(chat)
 
     useEffect(() => {
         api('/api/plans').then(setPlans).catch(() => {})
+        api('/api/site-chat').then(({ tawk }) => setChat(tawk)).catch(() => {})
     }, [])
 
     return (

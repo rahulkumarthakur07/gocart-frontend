@@ -11,6 +11,8 @@ import { formatMoney } from "@/lib/money";
 import { optionText } from "@/lib/options";
 import { deleteItemFromCart } from "@/lib/features/cart/cartSlice";
 import { Trash2Icon } from "lucide-react";
+import { knowQuote, trackCartStep } from "@/lib/ga";
+import { useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 
 export default function Cart() {
@@ -18,6 +20,15 @@ export default function Cart() {
     const dispatch = useDispatch();
 
     const { quote, failed, applyCoupon, removeCoupon } = useCartQuote();
+
+    // Once, when the cart is first on the screen.
+    const shown = useRef(false)
+    useEffect(() => {
+        if (!quote?.items.length) return
+        if (shown.current) return knowQuote(quote)
+        shown.current = true
+        trackCartStep('view_cart', quote)
+    }, [quote])
 
     const handleDeleteItemFromCart = (key) => {
         dispatch(deleteItemFromCart({ key }))

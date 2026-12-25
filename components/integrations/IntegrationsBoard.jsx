@@ -11,6 +11,8 @@ import { api } from "@/lib/api"
 import { useNavigate } from "@/lib/navigation"
 import { notify } from "@/lib/notify"
 
+// Those with a page of their own.
+const own = { mcp: '/store/integrations/ai', ga4: '/store/google-analytics' }
 // Each store sets these up for its own pages.
 const isChat = (item) => ['whatsapp', 'tawk'].includes(item?.key)
 
@@ -20,7 +22,7 @@ const statusOf = (item) => {
         if (item.requestStatus === 'declined') return 'Declined'
         return item.minPlan?.name || 'On request'
     }
-    if (item.key === 'smtp' || item.key === 'mcp' || isChat(item)) return item.enabled ? 'On' : 'Off'
+    if (item.key === 'smtp' || ['mcp', 'ga4'].includes(item.key) || isChat(item)) return item.enabled ? 'On' : 'Off'
     if (item.key === 'cod') return 'On'
     return 'Not available'
 }
@@ -75,7 +77,7 @@ const IntegrationsBoard = () => {
                         <button
                             key={item.key}
                             type="button"
-                            onClick={() => (item.key === 'mcp' && item.allowed ? navigate('/store/integrations/ai') : setOpen(item.key))}
+                            onClick={() => (own[item.key] && item.allowed ? navigate(own[item.key]) : setOpen(item.key))}
                             className="rounded-xl bg-white border border-slate-100 p-5 text-left text-slate-500 hover:border-green-200 hover:bg-slate-50/70"
                         >
                             <div className="flex items-start justify-between gap-3">

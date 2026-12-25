@@ -1,3 +1,6 @@
+// Paying with eSewa sends the shopper there with a form. ESEWA_FORM_URL is for tests.
+const payForms = ['https://*.esewa.com.np', process.env.ESEWA_FORM_URL].filter(Boolean).join(' ')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     output: 'standalone',
@@ -15,7 +18,7 @@ const nextConfig = {
                 // Closes what the site never uses: plugins, a <base> that moves every link, forms
                 // that post elsewhere, and other sites that put a page in a frame. Scripts are not
                 // limited here: Next.js and the tawk.to chat need inline and outside ones.
-                { key: 'Content-Security-Policy', value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" },
+                { key: 'Content-Security-Policy', value: `object-src 'none'; base-uri 'self'; form-action 'self' ${payForms}; frame-ancestors 'self'` },
             ],
         }]
     },

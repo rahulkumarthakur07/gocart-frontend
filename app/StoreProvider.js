@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { Provider } from 'react-redux'
 import { makeStore } from '../lib/store'
 import AccountHost from '@/components/account/AccountHost'
+import ShopAnalytics from '@/components/ShopAnalytics'
 import StoreSync from '@/components/StoreSync'
 
 export default function StoreProvider({ children }) {
@@ -12,5 +13,5 @@ export default function StoreProvider({ children }) {
     storeRef.current = makeStore()
   }
 
-  return <Provider store={storeRef.current}><StoreSync />{children}<AccountHost /></Provider>
+  return <Provider store={storeRef.current}><StoreSync />{children}<AccountHost /><ShopAnalytics /></Provider>
 }

@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import Loading from "../Loading"
 import Link from "@/components/Link"
-import { ArrowRightIcon, ChartNoAxesColumnIcon, CircleDollarSignIcon, CircleUserIcon, CreditCardIcon, HomeIcon, LayoutListIcon, LayoutTemplateIcon, LinkIcon, MegaphoneIcon, PackageIcon, PlugIcon, ShapesIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TagIcon, TruckIcon, Undo2Icon, UserCogIcon, UsersIcon } from "lucide-react"
+import { ArrowRightIcon, BarChart3Icon, ChartNoAxesColumnIcon, CircleDollarSignIcon, CircleUserIcon, CreditCardIcon, HomeIcon, LayoutListIcon, LayoutTemplateIcon, LifeBuoyIcon, LinkIcon, MegaphoneIcon, PackageIcon, PlugIcon, ShapesIcon, SettingsIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TagIcon, TruckIcon, Undo2Icon, UserCogIcon, UsersIcon, WalletIcon } from "lucide-react"
 import OrderAlerts from "./OrderAlerts"
 import DashboardShell, { isActive } from "../dashboard/DashboardShell"
 import { fetchCurrentUser, getStoredUser, getToken, loginPath } from "@/lib/auth-client"
@@ -32,11 +32,15 @@ const storeLinks = [
     { name: 'Earnings', href: '/store/earnings', icon: CircleDollarSignIcon, section: 'Analytics' },
     { name: 'Offers', href: '/store/offers', icon: TagIcon, section: 'Marketing', sectionIcon: MegaphoneIcon },
     { name: 'Links', href: '/store/links', paths: ['/store/links/'], needs: ['orders.read'], icon: LinkIcon, section: 'Marketing' },
+    { name: 'Google Analytics', href: '/store/google-analytics', icon: BarChart3Icon, section: 'Marketing' },
     { name: 'Store details', href: '/store/settings', icon: StoreIcon, section: 'Storefront' },
     { name: 'Template', href: '/store/template', paths: ['/store/template/'], icon: LayoutTemplateIcon, section: 'Storefront' },
-    { name: 'Integrations', href: '/store/integrations', paths: ['/store/integrations/'], icon: PlugIcon, group: 'Account' },
+    { name: 'Payments', href: '/store/settings/payments', icon: WalletIcon, section: 'Settings', sectionIcon: SettingsIcon, group: 'Account' },
+    { name: 'Shipping & Delivery', href: '/store/settings/shipping', icon: TruckIcon, section: 'Settings', group: 'Account' },
+    { name: 'Integrations', href: '/store/integrations', paths: ['/store/integrations/'], icon: PlugIcon, section: 'Settings', group: 'Account' },
     { name: 'Staff', href: '/store/staff', icon: UserCogIcon, group: 'Account' },
     { name: 'Subscription', href: '/store/billing', icon: CreditCardIcon, group: 'Account' },
+    { name: 'Help & Support', href: '/store/support', icon: LifeBuoyIcon, group: 'Account' },
 ]
 const profileLink = { name: 'Profile', href: '/profile', icon: CircleUserIcon, group: 'Account' }
 
@@ -114,7 +118,9 @@ const StoreLayout = ({ children }) => {
 
     const seesWaiting = !loading && isOpen(storeInfo) && can('orders.read', 'shipping.write')
     const { data: orders } = useLoaded(seesWaiting && LATEST_ORDERS)
-    const waiting = waitingIn(orders)
+    // Only the owner writes to support.
+    const { data: support } = useLoaded(!loading && isOpen(storeInfo) && !staffUser && '/api/vendor/support/unread')
+    const waiting = [...waitingIn(orders), ...(support ? [{ label: 'Replies from support', count: support.unread, href: '/store/support', page: '/store/support' }] : [])]
 
     const links = (staffUser ? staffLinks(staffUser.staff) : storeLinks)
         .map((link) => ({ ...link, count: waiting.reduce((sum, { page, count }) => page === link.href ? sum + count : sum, 0) }))
@@ -127,7 +133,7 @@ const StoreLayout = ({ children }) => {
         <DashboardShell
             badge={staffUser ? "Staff" : "com"}
             links={links}
-            waiting={seesWaiting ? waiting : undefined}
+            waiting={seesWaiting || support ? waiting : undefined}
             posHref={can('orders.write') ? '/store/pos' : undefined}
             profile={staffUser ? { name: staffUser.name, email: storeInfo.name, image: staffUser.image } : {
                 name: storeInfo?.name,

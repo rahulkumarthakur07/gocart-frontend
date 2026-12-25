@@ -9,7 +9,7 @@ const pages = [
 ]
 
 // sections: [[heading, paragraph or list, ...]]. A list is an array of strings.
-const PolicyPage = ({ title, intro, updated, sections }) => {
+const PolicyPage = ({ title, intro, updated, sections, children }) => {
     const contact = useSiteContact()
     const ways = contact ? [contact.email, contact.phone, contact.address].filter(Boolean) : []
 
@@ -32,6 +32,7 @@ const PolicyPage = ({ title, intro, updated, sections }) => {
                             : <p key={index} className="mt-3 leading-relaxed">{part}</p>)}
                     </section>
                 ))}
+                {children}
                 <section className="mt-8">
                     <h2 className="text-lg font-medium text-slate-800">Contact us</h2>
                     <p className="mt-3 leading-relaxed">For questions about one order, write to the store: its contact details are on its store page. For anything else about Yetiwize{ways.length ? ':' : ', contact us.'}</p>

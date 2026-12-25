@@ -9,6 +9,7 @@ import StatCards from "@/components/dashboard/StatCards"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TableCard from "@/components/dashboard/TableCard"
 import { formatMoney } from "@/lib/money"
+import { methodName } from "@/lib/payments"
 import { paymentFilter, statusFilter } from "@/lib/filters"
 import { useList } from "@/lib/list"
 import { presets, rangeQuery, useRange } from "@/lib/range"
@@ -64,7 +65,7 @@ export default function StoreEarnings() {
                 { title: 'In Progress', value: amount(earnings.inProgress), icon: TruckIcon },
                 { title: 'Delivered Orders', value: current ? earnings.deliveredOrders : '…', icon: ShoppingBagIcon },
             ]} />
-            <p className="text-sm">Order values after discounts, with delivery charges and without refunds. Cancelled orders are left out. Online payouts are not available yet, so this is not a record of money you have received.</p>
+            <p className="text-sm">Order values after discounts, with delivery charges and without refunds. Cancelled orders are left out. This is not a record of money you have received: online payments are under Settings, Payments.</p>
             <OtherCurrencyNote count={earnings.otherCurrencyOrders} currency={earnings.currency} />
             <TableCard
                 list={list}
@@ -78,7 +79,7 @@ export default function StoreEarnings() {
                         <tr key={order.id} className="border-t border-slate-100 hover:bg-slate-50/70">
                             <td className="whitespace-nowrap px-4 py-3">{new Date(order.createdAt).toLocaleDateString()}</td>
                             <td className="hidden lg:table-cell px-4 py-3 text-xs text-slate-600">{order.number}</td>
-                            <td className="hidden md:table-cell px-4 py-3 text-slate-600">{order.paymentMethod}</td>
+                            <td className="hidden md:table-cell px-4 py-3 text-slate-600">{methodName(order.paymentMethod)}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{formatMoney(order.subtotal, order.currency)}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{discount > 0 ? `-${formatMoney(discount, order.currency)}` : '—'}</td>
                             <td className="hidden lg:table-cell px-4 py-3 text-slate-600">{order.deliveryFee > 0 ? formatMoney(order.deliveryFee, order.currency) : '—'}</td>

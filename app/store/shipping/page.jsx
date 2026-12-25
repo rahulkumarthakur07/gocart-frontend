@@ -104,7 +104,7 @@ export default function StoreShipping() {
                     )
                 }}
             />
-            {open && <ShipmentDrawer key={open.status} order={open} step={nextStep[open.status]} saving={saving === open.id} onMove={(tracking) => moveOrder(open, tracking)} onTrack={(tracking) => change(open, 'tracking', tracking)} onClose={() => setOpen(null)} />}
+            {open && <ShipmentDrawer key={open.status} order={open} step={nextStep[open.status]} saving={saving === open.id} onMove={(tracking) => moveOrder(open, tracking)} onTrack={(tracking) => change(open, 'tracking', tracking)} onChange={setOpen} onClose={() => setOpen(null)} />}
         </>
     )
 }

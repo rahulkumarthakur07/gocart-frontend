@@ -31,7 +31,8 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
     const [note, setNote] = useState('')
-    // { id, purpose, resendAt, over }: id for a new account, else a purpose of /api/auth.
+    // { id, phone, purpose, resendAt, over }: id for a new account, with the phone when the code went
+    // there, else a purpose of /api/auth.
     const [code, setCode] = useState(null)
     const [digits, setDigits] = useState('')
     const [resetToken, setResetToken] = useState('')
@@ -76,12 +77,15 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
         setBusy(false)
     }
 
+    const askFor = ({ registrationId, channel, phone, resendIn }, text) => {
+        setCode({ id: registrationId, phone: channel === 'SMS' ? phone : null, resendAt: Date.now() + resendIn * 1000 })
+        go('code', text)
+    }
+
     const register = run(async () => {
         const { name, email, phone, whatsapp, password, address } = form
         try {
-            const { registrationId, resendIn } = await post('/api/account/register', { name, email, phone, whatsapp, password, address })
-            setCode({ id: registrationId, resendAt: Date.now() + resendIn * 1000 })
-            go('code')
+            askFor(await post('/api/account/register', { name, email, phone, whatsapp, password, address }))
         } catch (failed) {
             if (failed.data?.reason !== 'account_exists') throw failed
             setForm({ ...form, password: '' })
@@ -104,9 +108,12 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
         go('code')
     })
     const check = run(async () => {
-        if (digits.length < 6) throw Object.assign(new Error('Enter the 6 digits from the email'), { status: 400 })
+        if (digits.length < 6) throw Object.assign(new Error('Enter the 6 digits'), { status: 400 })
         try {
-            if (code.id) return signIn(await post('/api/account/register/verify', { registrationId: code.id, code: digits }), true)
+            if (code.id) {
+                const answer = await post('/api/account/register/verify', { registrationId: code.id, code: digits })
+                return answer.token ? signIn(answer, true) : askFor(answer, 'Your number is confirmed. Now your email address, because you ordered with it before.')
+            }
             const data = await post('/api/auth/verify-otp', { email: form.email, otp: digits, purpose: code.purpose })
             if (code.purpose === 'VERIFY_EMAIL') return signIn(data)
             setResetToken(data.resetToken)
@@ -129,7 +136,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
     })
     const reset = run(async () => signIn(await post('/api/auth/reset-password', { resetToken, password: form.password })))
 
-    const titles = { register: 'Create your account', login: 'Sign in', forgot: 'Forgot your password?', code: 'Check your email', password: 'Choose a new password' }
+    const titles = { register: 'Create your account', login: 'Sign in', forgot: 'Forgot your password?', code: code?.phone ? 'Check your phone' : 'Check your email', password: 'Choose a new password' }
     const submits = { register, login, forgot, code: check, password: reset }
     const buttons = { register: 'Create account', login: 'Sign in', forgot: 'Send me a code', code: 'Confirm', password: 'Save and sign in' }
     const email = <label><span>Email<Required /></span><input type="email" name="email" value={form.email} onChange={set} autoComplete="email" maxLength={254} pattern={EMAIL} placeholder="name@example.com" className="account-field" required {...errorProps(errors, 'email')} /><FieldError errors={errors} name="email" /></label>
@@ -157,7 +164,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
                     {step === 'register' && 'One account for every store on Yetiwize.'}
                     {step === 'login' && 'Use your Yetiwize account. It works in every store.'}
                     {step === 'forgot' && 'We send a code to your email. With it you choose a new one.'}
-                    {step === 'code' && <>Enter the 6 digits we sent to <b>{form.email}</b>. They work for 10 minutes.</>}
+                    {step === 'code' && <>Enter the 6 digits we sent {code.phone && 'by SMS '}to <b>{code.phone || form.email}</b>. They work for 10 minutes.</>}
                     {step === 'password' && form.email}
                 </p>
 
@@ -198,7 +205,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
                     {step === 'code' && (
                         <>
                             <button type="button" className="account-link" disabled={busy || wait > 0} onClick={resend}>{wait ? `New code in ${wait} s` : 'Send a new code'}</button>
-                            <button type="button" className="account-link" disabled={busy} onClick={() => go(code.id ? 'register' : code.purpose === 'VERIFY_EMAIL' ? 'login' : 'forgot')}>Use another email</button>
+                            <button type="button" className="account-link" disabled={busy} onClick={() => go(code.id ? 'register' : code.purpose === 'VERIFY_EMAIL' ? 'login' : 'forgot')}>{code.phone ? 'Use another number' : 'Use another email'}</button>
                         </>
                     )}
                     {(step === 'forgot' || step === 'password') && <button type="button" className="account-link" disabled={busy} onClick={() => go('login')}>Back to sign in</button>}

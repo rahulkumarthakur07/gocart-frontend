@@ -6,13 +6,14 @@ const groups = {
     Vendors: [
         { name: 'Approved', href: '/admin/stores' },
         { name: 'Pending approval', href: '/admin/approve' },
+        { name: 'Impersonation', href: '/admin/stores/impersonations' },
     ],
     Products: [
         { name: 'All products', href: '/admin/products' },
         { name: 'Offers', href: '/admin/offers' },
     ],
     Integrations: [
-        { name: 'All integrations', href: '/admin/integrations' },
+        { name: 'All apps', href: '/admin/integrations' },
         { name: 'Store access', href: '/admin/integrations/requests' },
         { name: 'AI assistant', href: '/admin/integrations/ai' },
     ],
@@ -22,6 +23,9 @@ const groups = {
     ],
     Settings: [
         { name: 'Email', href: '/admin/settings' },
+        { name: 'Integrations', href: '/admin/settings/integrations' },
+        { name: 'Verification', href: '/admin/settings/verification' },
+        { name: 'Live chat', href: '/admin/settings/chat' },
         { name: 'Currencies', href: '/admin/settings/currencies' },
         { name: 'Banner', href: '/admin/settings/banner' },
         { name: 'Contact', href: '/admin/settings/contact' },

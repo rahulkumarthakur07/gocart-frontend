@@ -1,5 +1,6 @@
 'use client'
-import { clearSession, getStoredUser } from "@/lib/auth-client"
+import ImpersonationBanner from "../ImpersonationBanner"
+import { clearSession, endImpersonation, getStoredUser } from "@/lib/auth-client"
 import { CircleHelp, CircleUser, LogOut, Menu, PanelLeft, Plug, ScanBarcode, Search, X } from "lucide-react"
 import Image from "next/image"
 import Link from "@/components/Link"
@@ -78,7 +79,8 @@ const DashboardShell = ({ badge, links, profile, waiting, posHref, children }) =
     const displayEmail = profile?.email || user?.email || ''
     const displayImage = profile?.image || user?.image || null
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        await endImpersonation()
         clearSession()
         navigate('/', { replace: true })
     }
@@ -147,7 +149,9 @@ const DashboardShell = ({ badge, links, profile, waiting, posHref, children }) =
     return (
         // The window stays put. The menu, the top bar and the page tabs stay on screen, and only
         // the page content scrolls. A page with data-fills (the page editors) scrolls its own parts.
-        <div className="dash flex h-dvh min-h-0 overflow-hidden bg-slate-50">
+        <div className="dash flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50">
+            <ImpersonationBanner />
+            <div className="flex min-h-0 flex-1">
             {/* A long menu scrolls by itself. */}
             <aside className={`hidden h-full shrink-0 border-r border-slate-200 md:block ${mini ? 'w-[68px]' : 'w-[232px]'}`}>{sidebar(mini)}</aside>
 
@@ -196,7 +200,7 @@ const DashboardShell = ({ badge, links, profile, waiting, posHref, children }) =
                             name={displayName}
                             items={[
                                 { label: 'Profile', href: '/profile', icon: CircleUser },
-                                ...(!user?.staff || user?.store ? [{ label: 'Integrations', href: pathname.startsWith('/admin') ? '/admin/integrations' : '/store/integrations', icon: Plug }] : []),
+                                ...(!user?.staff || user?.store ? [{ label: 'Integrations', href: pathname.startsWith('/admin') ? '/admin/settings/integrations' : '/store/integrations', icon: Plug }] : []),
                                 { label: 'Help', href: '/', icon: CircleHelp },
                                 { label: 'Logout', onClick: handleLogout, icon: LogOut, danger: true },
                             ]}
@@ -251,6 +255,7 @@ const DashboardShell = ({ badge, links, profile, waiting, posHref, children }) =
                     <Menu size={20} /> More
                 </button>
             </nav>
+            </div>
         </div>
     )
 }
