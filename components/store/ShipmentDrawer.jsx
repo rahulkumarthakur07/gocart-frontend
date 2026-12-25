@@ -5,6 +5,7 @@ import OrderSteps from "@/components/store/OrderSteps"
 import TrackingFields, { trackingChanged, trackingOf } from "@/components/store/TrackingFields"
 import { formatMoney } from "@/lib/money"
 import { optionText } from "@/lib/options"
+import { hasTracking } from "@/lib/order-status"
 
 // step is what happens next: { status, label }, or undefined once the order is delivered.
 // onMove and onTrack get what is known about the courier. Staff who
@@ -13,7 +14,7 @@ const ShipmentDrawer = ({ order, step, saving, onMove, onTrack, onClose }) => {
     const { address, currency } = order
     const [tracking, setTracking] = useState(() => trackingOf(order))
     const newTracking = trackingChanged(order, tracking)
-    const shipped = ['SHIPPED', 'DELIVERED'].includes(order.status)
+    const shipped = hasTracking(order.status)
     const seesTotals = order.total !== undefined
     const sums = seesTotals ? [
         ['Subtotal', formatMoney(order.subtotal, currency)],
@@ -33,7 +34,7 @@ const ShipmentDrawer = ({ order, step, saving, onMove, onTrack, onClose }) => {
                 ? { onSubmit: () => onTrack(tracking), submitLabel: 'Save tracking' }
                 : step && { onSubmit: () => onMove(tracking), submitLabel: step.label })}
         >
-            <p className="truncate text-xs text-slate-400">{order.id}</p>
+            <p className="truncate text-xs text-slate-400">{order.number}{order.deliveryEstimate && `, promised: ${order.deliveryEstimate}`}</p>
             <OrderSteps status={order.status} />
 
             {(shipped || step?.status === 'SHIPPED') && <TrackingFields value={tracking} onChange={setTracking} disabled={saving} />}

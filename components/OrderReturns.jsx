@@ -13,8 +13,9 @@ const texts = {
     REFUNDED: ({ refundAmount }, currency) => refundAmount > 0 ? `Refunded ${formatMoney(refundAmount, currency)}` : 'Return settled',
 }
 
-// The returns of an order in My Orders, and the button to ask for one.
-const OrderReturns = ({ order, onChange, className = '' }) => {
+// The returns of an order in My Orders, and the button to ask for one. request(path, options)
+// asks the API about the order; without it that is the signed-in shopper's.
+const OrderReturns = ({ order, onChange, className = '', request = (path, options) => api(`/api/orders/${order.id}${path}`, options) }) => {
 
     const [asking, setAsking] = useState(false)
     const items = returnable(order)
@@ -23,7 +24,7 @@ const OrderReturns = ({ order, onChange, className = '' }) => {
 
     const withdraw = async (id) => {
         if (!confirm('Withdraw this return?')) return
-        const saved = await notify(api(`/api/orders/${order.id}/returns/${id}/withdraw`, { method: 'PATCH' }), 'Withdrawing...', 'Return withdrawn')
+        const saved = await notify(request(`/returns/${id}/withdraw`, { method: 'PATCH' }), 'Withdrawing...', 'Return withdrawn')
         if (saved) onChange(saved)
     }
 
@@ -37,7 +38,7 @@ const OrderReturns = ({ order, onChange, className = '' }) => {
                 </div>
             ))}
             {items.length > 0 && <button onClick={() => setAsking(true)} className="text-sm text-green-600 hover:text-green-800 transition">Return items</button>}
-            {asking && <ReturnModal order={order} items={items} onSaved={onChange} onClose={() => setAsking(false)} />}
+            {asking && <ReturnModal request={request} order={order} items={items} onSaved={onChange} onClose={() => setAsking(false)} />}
         </div>
     )
 }

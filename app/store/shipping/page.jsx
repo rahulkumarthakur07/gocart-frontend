@@ -1,29 +1,29 @@
 'use client'
 import { useState } from "react"
-import { CheckIcon, PackageIcon, TruckIcon } from "lucide-react"
+import { CheckIcon, PackageCheckIcon, PackageIcon, SettingsIcon, TruckIcon } from "lucide-react"
+import PageAction from "@/components/dashboard/PageAction"
+import Link from "@/components/Link"
 import Loading from "@/components/Loading"
 import ShipmentDrawer from "@/components/store/ShipmentDrawer"
 import Pills from "@/components/dashboard/Pills"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TableCard from "@/components/dashboard/TableCard"
 import { api } from "@/lib/api"
+import { getStoredUser } from "@/lib/auth-client"
 import { dateFilter } from "@/lib/filters"
 import { useList } from "@/lib/list"
 import { formatMoney } from "@/lib/money"
 import { notify } from "@/lib/notify"
-import { can } from "@/lib/permissions"
+import { beforeShipping, nextStep, onTheWay } from "@/lib/order-status"
+import { can, isStaff } from "@/lib/permissions"
 
 // Cancelled orders are not shipped, so they are in none of these.
 const tabs = [
-    { name: 'To ship', statuses: ['ORDER_PLACED', 'PROCESSING'], empty: 'Nothing to ship' },
-    { name: 'On the way', statuses: ['SHIPPED'], empty: 'No orders on the way' },
+    { name: 'To ship', statuses: beforeShipping, empty: 'Nothing to ship' },
+    { name: 'On the way', statuses: onTheWay, empty: 'No orders on the way' },
     { name: 'Delivered', statuses: ['DELIVERED'], empty: 'No delivered orders' },
 ]
-const nextStep = {
-    ORDER_PLACED: { status: 'PROCESSING', label: 'Start processing', icon: PackageIcon },
-    PROCESSING: { status: 'SHIPPED', label: 'Mark shipped', icon: TruckIcon },
-    SHIPPED: { status: 'DELIVERED', label: 'Mark delivered', icon: CheckIcon },
-}
+const icons = { CONFIRMED: CheckIcon, PROCESSING: PackageIcon, READY_FOR_DISPATCH: PackageCheckIcon, SHIPPED: TruckIcon, OUT_FOR_DELIVERY: TruckIcon, DELIVERED: CheckIcon }
 const columns = [
     { label: 'Customer', sort: 'name' },
     { label: 'Address', className: 'hidden md:table-cell' },
@@ -63,6 +63,7 @@ export default function StoreShipping() {
 
     return (
         <>
+            {!isStaff(getStoredUser()) && <PageAction><Link href="/store/settings#delivery" className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-700 hover:bg-slate-200"><SettingsIcon size={16} /> Delivery charge and time</Link></PageAction>}
             <TableCard
                 list={list}
                 noun="orders"
@@ -80,6 +81,7 @@ export default function StoreShipping() {
                 renderRow={(order) => {
                     const { address } = order
                     const step = nextStep[order.status]
+                    const Icon = icons[step?.status]
                     const units = order.orderItems.reduce((sum, item) => sum + item.quantity, 0)
                     return (
                         <tr key={order.id} onClick={() => setOpen(order)} className="cursor-pointer border-t border-slate-100 hover:bg-slate-50/70">
@@ -95,7 +97,7 @@ export default function StoreShipping() {
                             <td className="px-4 py-3"><StatusPill value={order.status} /></td>
                             <td className="px-4 py-3">{step && (
                                 <button type="button" disabled={saving === order.id} onClick={(e) => { e.stopPropagation(); if (step.status === 'SHIPPED') setOpen(order); else moveOrder(order) }} className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-green-600 hover:text-green-800 disabled:opacity-50">
-                                    <step.icon size={14} /> {step.label}
+                                    <Icon size={14} /> {step.label}
                                 </button>
                             )}</td>
                         </tr>

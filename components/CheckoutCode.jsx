@@ -6,9 +6,11 @@ import { dialogLook } from "@/components/AddressModal"
 import { api } from "@/lib/api"
 import { checkoutError } from "@/lib/checkout"
 
-// Asks for the four digits that were sent to an address. onVerified gets the checkout once the
+const CODE_LENGTH = 6
+
+// Asks for the six digits that were sent to an address. onVerified gets the checkout once the
 // API has accepted them, onSent the new one after another code was asked for.
-const CheckoutCode = ({ checkout, onVerified, onSent, onClose, look = dialogLook }) => {
+const CheckoutCode = ({ checkout, cart, onVerified, onSent, onClose, look = dialogLook }) => {
     const [code, setCode] = useState('')
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
@@ -42,7 +44,7 @@ const CheckoutCode = ({ checkout, onVerified, onSent, onClose, look = dialogLook
     const verify = async (event) => {
         event.preventDefault()
         if (busy || expired) return
-        if (code.length < 4) return setError('Enter the 4 digits from the email')
+        if (code.length < CODE_LENGTH) return setError(`Enter the ${CODE_LENGTH} digits from the email`)
         setBusy(true)
         setError('')
         setNote('')
@@ -65,7 +67,7 @@ const CheckoutCode = ({ checkout, onVerified, onSent, onClose, look = dialogLook
         setError('')
         setNote('')
         try {
-            onSent(await sendCode(checkout.email))
+            onSent(await sendCode(checkout.email, cart, checkout.id))
             setCode('')
             setOver(false)
             setNote('We sent a new code. The older one does not work any more.')
@@ -79,8 +81,8 @@ const CheckoutCode = ({ checkout, onVerified, onSent, onClose, look = dialogLook
         <form ref={box} onSubmit={verify} role="dialog" aria-modal="true" aria-label="Confirm your email" className={`fixed inset-0 z-50 backdrop-blur flex justify-center ${look.overlay}`}>
             <div className={`flex w-full flex-col ${look.box}`}>
                 <h2 className={look.heading}>Confirm your <span className={look.accent}>Email</span></h2>
-                <p>We sent a 4-digit code to <b className="break-words font-medium">{checkout.email}</b>. Enter it to place your order.</p>
-                <OtpInput length={4} value={code} onChange={(value) => { setCode(value); setError('') }} disabled={busy || expired} />
+                <p>We sent a {CODE_LENGTH}-digit code to <b className="break-words font-medium">{checkout.email}</b>. Enter it to place your order.</p>
+                <OtpInput length={CODE_LENGTH} value={code} onChange={(value) => { setCode(value); setError('') }} disabled={busy || expired} />
                 <div aria-live="polite" className="text-sm empty:hidden">
                     {error ? <p className="text-red-500">{error}</p> : expired ? <p className="text-red-500">This code has expired. Ask for a new one.</p> : note && <p className="text-green-600">{note}</p>}
                 </div>
@@ -95,9 +97,9 @@ const CheckoutCode = ({ checkout, onVerified, onSent, onClose, look = dialogLook
     )
 }
 
-// Sends a code and returns the checkout it is for.
-export async function sendCode(address) {
-    const { verificationId, email, expiresIn, resendIn } = await api('/api/checkout/email', { method: 'POST', body: { email: address } })
+// Sends a code and returns the checkout it is for. previousId is that of the code before.
+export async function sendCode(address, cart, previousId) {
+    const { verificationId, email, expiresIn, resendIn } = await api('/api/checkout/email', { method: 'POST', body: { email: address, cart, previousId } })
     return { id: verificationId, email, verified: false, until: Date.now() + expiresIn * 1000, resendAt: Date.now() + resendIn * 1000 }
 }
 

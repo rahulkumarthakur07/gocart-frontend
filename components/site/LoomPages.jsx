@@ -1,9 +1,10 @@
 'use client'
 import { useDispatch } from "react-redux"
+import { MultiStoreNote, StoreHead, StoreSums } from "@/components/CartStore"
 import Counter from "@/components/Counter"
 import OrderSummary from "@/components/OrderSummary"
 import ProductImage from "@/components/ProductImage"
-import { issueText, useCartQuote } from "@/lib/cart-quote"
+import { byStore, issueText, useCartQuote } from "@/lib/cart-quote"
 import { addToCart, deleteItemFromCart } from "@/lib/features/cart/cartSlice"
 import { deliveryText } from "@/lib/delivery"
 import { formatMoney, offerLabel } from "@/lib/money"
@@ -206,25 +207,15 @@ const wideButton = `${stitch} ${wide} bg-loom-accent py-4 text-base font-semibol
 const summaryLook = {
     box: 'bg-white text-loom-cloth lg:max-w-none',
     heading: `${title} text-2xl text-loom-cloth`,
-    select: control,
     coupon: `${control} min-w-0`,
     apply: 'bg-loom-cloth px-5 font-semibold hover:bg-loom-accent',
     button: wideButton,
-    address: {
-        overlay: 'items-start overflow-y-auto bg-loom-cloth/60 p-4 sm:items-center',
-        box: 'relative my-auto max-w-lg gap-3 bg-white p-6 pt-8 sm:p-10',
-        heading: `${title} mb-3 pr-10 text-3xl text-loom-cloth`,
-        accent: 'text-loom-accent',
-        field: control,
-        phone: 'h-12 border border-loom-cloth/25 bg-white text-loom-cloth focus-within:border-loom-accent',
-        button: `${wideButton} mt-3`,
-    },
 }
 
 const LiveCart = () => {
     const { store } = useSite()
     const dispatch = useDispatch()
-    const { quote, failed, fetchQuote, applyCoupon, removeCoupon } = useCartQuote()
+    const { quote, failed, applyCoupon, removeCoupon } = useCartQuote()
 
     if (failed) return <div className="mt-10"><Empty>Could not load your cart. Reload the page to try again.</Empty></div>
     if (!quote) return <CartSkeleton />
@@ -236,32 +227,42 @@ const LiveCart = () => {
             </Empty>
         </div>
     )
+    const groups = byStore(quote)
     return (
         <div className="mt-10 grid items-start gap-12 lg:grid-cols-[1fr_24rem]">
-            <ul className="space-y-7">
-                {quote.items.map((item) => {
-                    // A shopper has one cart for all stores on Yetiwize.
-                    const other = item.store.id !== store.id
-                    return (
-                        <li key={item.key} className="flex gap-5 text-loom-cloth">
-                            <span className="flex h-32 w-26 shrink-0 items-center justify-center bg-loom-pale"><Pictured src={item.variant?.image || item.images[0]} className="size-[78%]" /></span>
-                            <div className="flex min-w-0 flex-1 flex-col">
-                                <div className="flex flex-wrap justify-between gap-x-6">
-                                    {other ? <span className="text-lg font-semibold">{item.name}</span> : <Go to={{ name: 'product', id: item.id }} className="text-lg font-semibold hover:text-loom-accent">{item.name}</Go>}
-                                    <p className="text-lg font-semibold">{formatMoney(item.price * item.quantity, item.currency)}</p>
-                                </div>
-                                <p className="text-loom-cloth/75">{[optionText(item.variant), item.quantity > 1 && `${formatMoney(item.price, item.currency)} each`, other && `from ${item.store.name}`].filter(Boolean).join(', ')}</p>
-                                {item.issue && <p className="mt-1 font-medium text-red-700">{issueText[item.issue](item)}</p>}
-                                <div className="mt-auto flex flex-wrap items-center gap-5 pt-3">
-                                    <div className="bg-white [&>div]:rounded-none [&>div]:border-loom-cloth/25"><Counter itemKey={item.key} max={item.availableQuantity} /></div>
-                                    <button type="button" aria-label={`Remove ${item.name}`} onClick={() => dispatch(deleteItemFromCart({ key: item.key }))} className="underline underline-offset-4 hover:text-loom-accent">Remove</button>
-                                </div>
-                            </div>
-                        </li>
-                    )
-                })}
-            </ul>
-            <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon} refresh={fetchQuote} cartPath={pathOf(store, { name: 'cart' })} look={summaryLook} />
+            <div className="space-y-10">
+                <MultiStoreNote count={groups.length} className="text-loom-cloth" />
+                {groups.map(({ store: seller, sums, items }) => (
+                    <section key={seller.id} aria-label={seller.name} className="text-loom-cloth">
+                        <StoreHead store={seller} className="mb-4" />
+                        <ul className="space-y-7">
+                            {items.map((item) => {
+                                // A shopper has one cart for all stores on Yetiwize.
+                                const other = item.store.id !== store.id
+                                return (
+                                    <li key={item.key} className="flex gap-5 text-loom-cloth">
+                                        <span className="flex h-32 w-26 shrink-0 items-center justify-center bg-loom-pale"><Pictured src={item.variant?.image || item.images[0]} className="size-[78%]" /></span>
+                                        <div className="flex min-w-0 flex-1 flex-col">
+                                            <div className="flex flex-wrap justify-between gap-x-6">
+                                                {other ? <span className="text-lg font-semibold">{item.name}</span> : <Go to={{ name: 'product', id: item.id }} className="text-lg font-semibold hover:text-loom-accent">{item.name}</Go>}
+                                                <p className="text-lg font-semibold">{formatMoney(item.price * item.quantity, item.currency)}</p>
+                                            </div>
+                                            <p className="text-loom-cloth/75">{[optionText(item.variant), item.quantity > 1 && `${formatMoney(item.price, item.currency)} each`].filter(Boolean).join(', ')}</p>
+                                            {item.issue && <p className="mt-1 font-medium text-red-700">{issueText[item.issue](item)}</p>}
+                                            <div className="mt-auto flex flex-wrap items-center gap-5 pt-3">
+                                                <div className="bg-white [&>div]:rounded-none [&>div]:border-loom-cloth/25"><Counter itemKey={item.key} max={item.availableQuantity} /></div>
+                                                <button type="button" aria-label={`Remove ${item.name}`} onClick={() => dispatch(deleteItemFromCart({ key: item.key }))} className="underline underline-offset-4 hover:text-loom-accent">Remove</button>
+                                            </div>
+                                        </div>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                        <StoreSums sums={sums} className="ml-auto mt-4 max-w-64" />
+                    </section>
+                ))}
+            </div>
+            <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon} cartPath={pathOf(store, { name: 'cart' })} look={summaryLook} />
         </div>
     )
 }

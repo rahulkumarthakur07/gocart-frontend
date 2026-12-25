@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { useImageCropper } from "@/components/ImageCropper"
 import Loading from "@/components/Loading"
 import PageAction from "@/components/dashboard/PageAction"
+import DeliveryTime from "@/components/store/DeliveryTime"
 import LinkDrawer from "@/components/store/LinkDrawer"
 import LocationField from "@/components/store/LocationField"
 import { api } from "@/lib/api"
@@ -24,12 +25,12 @@ import Required from "@/components/Required"
 
 const field = "mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-700 outline-none focus:border-green-400"
 const softButton = "inline-flex items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-slate-700 hover:bg-slate-200"
-const FIELDS = ['name', 'description', 'email', 'contact', 'address']
+const FIELDS = ['name', 'description', 'email', 'contact', 'address', 'deliveryEstimate']
 // 0 and empty are both free, so an empty field says it.
 const DELIVERY = ['deliveryFee', 'freeDeliveryFrom']
 
-const Section = ({ title, text, children }) => (
-    <section className="rounded-xl bg-white border border-slate-100 p-5">
+const Section = ({ id, title, text, children }) => (
+    <section id={id} className="rounded-xl bg-white border border-slate-100 p-5">
         <h2 className="font-medium text-slate-800">{title}</h2>
         {text && <p className="mt-0.5">{text}</p>}
         <div className="mt-4 space-y-4">{children}</div>
@@ -157,9 +158,10 @@ export default function StoreSettings() {
                         </select>
                         <p className="text-xs text-slate-400">Changing it does not convert any amounts: 29 stays 29.</p>
                     </Section>
-                    <Section title="Delivery" text="Added once to every order.">
+                    <Section id="delivery" title="Delivery" text="The charge is added once to every order. Orders that are placed keep what they had.">
                         <label className="block">Delivery charge ({draftCurrency.symbol})<input type="number" name="deliveryFee" value={draft.deliveryFee} onChange={onChange} min="0" step={priceStep(draftCurrency)} placeholder="Free" className={field} /></label>
                         {Number(draft.deliveryFee) > 0 && <label className="block">Free delivery from ({draftCurrency.symbol})<input type="number" name="freeDeliveryFrom" value={draft.freeDeliveryFrom} onChange={onChange} min="0" step={priceStep(draftCurrency)} placeholder="Never free" className={field} /><span className="mt-1 block text-xs text-slate-400">The value of an order after discounts.</span></label>}
+                        <DeliveryTime value={draft.deliveryEstimate} onChange={(deliveryEstimate) => setDraft((current) => ({ ...current, deliveryEstimate }))} className={field} />
                     </Section>
                     <Section title="Returns" text="How long customers can ask to send something back.">
                         <label className="block">Days after delivery<input type="number" name="returnDays" value={draft.returnDays} onChange={onChange} min="0" max="90" placeholder="No returns" className={field} /></label>

@@ -77,7 +77,7 @@ export default function StoreEarnings() {
                     return (
                         <tr key={order.id} className="border-t border-slate-100 hover:bg-slate-50/70">
                             <td className="whitespace-nowrap px-4 py-3">{new Date(order.createdAt).toLocaleDateString()}</td>
-                            <td className="hidden lg:table-cell px-4 py-3 text-xs text-slate-600">{order.id}</td>
+                            <td className="hidden lg:table-cell px-4 py-3 text-xs text-slate-600">{order.number}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{order.paymentMethod}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{formatMoney(order.subtotal, order.currency)}</td>
                             <td className="hidden md:table-cell px-4 py-3 text-slate-600">{discount > 0 ? `-${formatMoney(discount, order.currency)}` : '—'}</td>

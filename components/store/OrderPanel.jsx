@@ -5,34 +5,19 @@ import toast from "react-hot-toast"
 import { Fact, drawerField } from "@/components/dashboard/Drawer"
 import OrderFacts from "@/components/dashboard/OrderFacts"
 import Link from "@/components/Link"
-import OrderSteps, { FLOW } from "@/components/store/OrderSteps"
+import OrderSteps from "@/components/store/OrderSteps"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TrackingFields, { trackingChanged, trackingOf } from "@/components/store/TrackingFields"
 import { api } from "@/lib/api"
 import { getStoredUser } from "@/lib/auth-client"
-import { statusFilter } from "@/lib/filters"
 import { notify } from "@/lib/notify"
+import { canCancel, hasTracking, laterThan, nextStep, shortStatus } from "@/lib/order-status"
 import { can } from "@/lib/permissions"
 import { printOrder } from "@/lib/print-order"
 
-const statusName = (status) => statusFilter.options.find(({ value }) => value === status).label
-
-const nextStep = {
-    ORDER_PLACED: { status: 'PROCESSING', label: 'Start packing' },
-    PROCESSING: { status: 'SHIPPED', label: 'Mark shipped' },
-    SHIPPED: { status: 'DELIVERED', label: 'Mark delivered' },
-}
-
-const nextHint = {
-    ORDER_PLACED: 'Next: get the parcel ready.',
-    PROCESSING: 'Next: hand it to a courier.',
-    SHIPPED: 'Next: mark it delivered when it arrives.',
-}
-
 const nextStatuses = (status) => {
-    if (!FLOW.includes(status) || !can('orders.write', 'shipping.write')) return []
-    const later = FLOW.slice(FLOW.indexOf(status) + 1)
-    return FLOW.indexOf(status) < FLOW.indexOf('SHIPPED') && can('orders.write') ? [...later, 'CANCELLED'] : later
+    if (!can('orders.write', 'shipping.write')) return []
+    return canCancel(status) && can('orders.write') ? [...laterThan(status), 'CANCELLED'] : laterThan(status)
 }
 
 // The order beside the list. onChange gets the order as the API returns it after a change.
@@ -44,7 +29,7 @@ const OrderPanel = ({ order, onChange, onBack }) => {
 
     const next = nextStatuses(order.status)
     const editsPayment = can('orders.write') && order.paymentMethod === 'COD' && (order.status !== 'CANCELLED' || order.isPaid)
-    const editsTracking = can('orders.write', 'shipping.write') && ['SHIPPED', 'DELIVERED'].includes(status)
+    const editsTracking = can('orders.write', 'shipping.write') && hasTracking(status)
     const newTracking = editsTracking && trackingChanged(order, tracking)
     const dirty = status !== order.status || isPaid !== order.isPaid || newTracking
     const step = !dirty && next.length > 0 ? nextStep[order.status] : null
@@ -80,14 +65,14 @@ const OrderPanel = ({ order, onChange, onBack }) => {
     }
 
     return (
-        <section className="overflow-hidden rounded-[14px] border border-slate-200 bg-white" aria-label={`Order ${order.id}`}>
+        <section className="overflow-hidden rounded-[14px] border border-slate-200 bg-white" aria-label={`Order ${order.number}`}>
             <div className="flex flex-wrap items-center gap-2 px-5 py-[18px]">
                 {onBack && (
                     <button type="button" onClick={onBack} className="grid size-10 place-items-center rounded-[10px] border border-slate-200 text-slate-500 md:hidden" aria-label="Back to orders">
                         <ArrowLeft size={18} />
                     </button>
                 )}
-                <h2 className="text-[22px] font-semibold tabular-nums text-slate-800">#{String(order.id).slice(-6)}</h2>
+                <h2 className="text-[22px] font-semibold tabular-nums text-slate-800">{order.number}</h2>
                 <StatusPill value={order.status} />
                 <p className="text-sm text-slate-500">{new Date(order.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
                 <button type="button" onClick={print} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-slate-200 px-3 text-sm text-slate-800 hover:bg-slate-50"><PrinterIcon size={14} /> Print</button>
@@ -98,10 +83,10 @@ const OrderPanel = ({ order, onChange, onBack }) => {
             {(step || dirty) && (
                 <div className="mx-5 mb-5 flex flex-wrap items-end gap-3 rounded-[10px] bg-green-50 p-4">
                     <div className="min-w-[220px] flex-1">
-                        <p className="text-green-800">{step ? nextHint[order.status] : 'Save the changes to this order.'}</p>
+                        <p className="text-green-800">{step ? step.hint : 'Save the changes to this order.'}</p>
                     </div>
                     <button type="button" disabled={saving} onClick={save} className="h-[42px] rounded-[10px] bg-green-700 px-4 font-medium text-white hover:bg-green-800 disabled:opacity-60">
-                        {step ? step.label : status === 'SHIPPED' && order.status === 'PROCESSING' ? 'Mark shipped' : 'Save changes'}
+                        {step ? step.label : status === 'SHIPPED' && order.status !== 'SHIPPED' ? 'Mark shipped' : 'Save changes'}
                     </button>
                 </div>
             )}
@@ -112,7 +97,7 @@ const OrderPanel = ({ order, onChange, onBack }) => {
                         <div className="mb-4 grid grid-cols-2 gap-4">
                             <label className="text-sm">Status
                                 <select value={status} onChange={(e) => setStatus(e.target.value)} disabled={saving} className={drawerField}>
-                                    {[order.status, ...next].map((value) => <option key={value} value={value}>{statusName(value)}</option>)}
+                                    {[order.status, ...next].map((value) => <option key={value} value={value}>{shortStatus[value]}</option>)}
                                 </select>
                             </label>
                             {editsPayment ? (
@@ -136,6 +121,7 @@ const OrderPanel = ({ order, onChange, onBack }) => {
                     <p className="mt-3 text-slate-800">{order.address?.name}</p>
                     <p className="text-slate-600">{[order.address?.street, order.address?.city, order.address?.state].filter(Boolean).join(', ')}</p>
                     {order.address?.phone && <a href={`tel:${order.address.phone}`} className="mt-1 block text-green-700 hover:underline">{order.address.phone}</a>}
+                    {order.deliveryEstimate && <p className="mt-4 text-sm text-slate-500">Promised: {order.deliveryEstimate}</p>}
                     <p className="mt-4 text-sm text-slate-500">{order.paymentMethod === 'COD' ? 'Cash on delivery' : order.paymentMethod}{order.isPaid ? ', paid' : ', not paid'}</p>
                 </div>
             </div>

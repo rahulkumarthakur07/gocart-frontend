@@ -49,6 +49,30 @@
     }
 }
 
+/* New orders in the dashboard (components/store/OrderAlerts.jsx). */
+.order-alert {
+    animation: order-alert-in 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+.order-alert-out {
+    opacity: 0;
+    transform: scale(0.96);
+    animation: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+@keyframes order-alert-in {
+    from {
+        opacity: 0;
+        transform: translateX(110%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .order-alert,
+    .order-alert-out {
+        animation: none;
+        transition: none;
+    }
+}
+
 /* The dashboards (components/dashboard/DashboardShell.jsx). Their pages use the slate, amber,
    sky, emerald and red colors of Tailwind. Here those get the green tint of the brand, and
    are dark enough to read on white and on their own light tint. Shoppers' pages keep theirs. */

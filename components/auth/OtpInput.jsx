@@ -42,7 +42,7 @@ const OtpInput = ({ value, onChange, length = 6, disabled }) => {
                     autoComplete={index ? 'off' : 'one-time-code'}
                     maxLength={1}
                     disabled={disabled}
-                    className="size-12 sm:size-14 text-center text-xl text-slate-800 border border-slate-200 outline-none rounded-lg focus:outline-slate-400 disabled:bg-slate-50 disabled:text-slate-400"
+                    className="h-12 sm:h-14 w-full min-w-0 max-w-14 text-center text-xl text-slate-800 border border-slate-200 outline-none rounded-lg focus:outline-slate-400 disabled:bg-slate-50 disabled:text-slate-400"
                     aria-label={`Digit ${index + 1}`}
                 />
             ))}

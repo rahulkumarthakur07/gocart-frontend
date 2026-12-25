@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { XIcon } from 'lucide-react'
 import Required from '@/components/Required'
-import { api } from '@/lib/api'
 import { notify } from '@/lib/notify'
 import { optionText } from '@/lib/options'
 import { returnReasons } from '@/lib/returns'
@@ -10,7 +9,7 @@ import { returnReasons } from '@/lib/returns'
 const field = 'mt-1 w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400'
 
 // items: what returnable() gives. onSaved gets the order as it is now.
-const ReturnModal = ({ order, items, onSaved, onClose }) => {
+const ReturnModal = ({ order, request, items, onSaved, onClose }) => {
 
     const [wanted, setWanted] = useState(() => Object.fromEntries(items.map((item) => [item.id, items.length === 1 ? item.left : 0])))
     const [reason, setReason] = useState('')
@@ -22,7 +21,7 @@ const ReturnModal = ({ order, items, onSaved, onClose }) => {
     const onSubmit = async (e) => {
         e.preventDefault()
         setSending(true)
-        const saved = await notify(api(`/api/orders/${order.id}/returns`, { method: 'POST', body: { items: chosen, reason, note } }), 'Sending...', 'The store will look at your return')
+        const saved = await notify(request('/returns', { method: 'POST', body: { items: chosen, reason, note } }), 'Sending...', 'The store will look at your return')
         setSending(false)
         if (!saved) return
         onSaved(saved)

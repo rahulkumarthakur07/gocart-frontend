@@ -4,9 +4,11 @@ import dynamic from "next/dynamic"
 import Loading from "../Loading"
 import Link from "@/components/Link"
 import { ArrowRightIcon, ChartNoAxesColumnIcon, CircleDollarSignIcon, CircleUserIcon, CreditCardIcon, HomeIcon, LayoutListIcon, LayoutTemplateIcon, LinkIcon, MegaphoneIcon, PackageIcon, PlugIcon, ShapesIcon, ShoppingBasketIcon, StarIcon, StoreIcon, TagIcon, TruckIcon, Undo2Icon, UserCogIcon, UsersIcon } from "lucide-react"
+import OrderAlerts from "./OrderAlerts"
 import DashboardShell, { isActive } from "../dashboard/DashboardShell"
 import { fetchCurrentUser, getStoredUser, getToken, loginPath } from "@/lib/auth-client"
 import { useLoaded } from "@/lib/loaded"
+import { beforeShipping } from "@/lib/order-status"
 import { can, isStaff, permissionNames } from "@/lib/permissions"
 import { isOpen, onTrial, trialEnd, trialLeft } from "@/lib/store-status"
 import { useTour } from "@/lib/tour"
@@ -49,10 +51,12 @@ export const LATEST_ORDERS = '/api/vendor/orders?page=1&pageSize=5&sort=created&
 // The orders and returns that need the seller, by page.
 const waitingIn = (orders) => {
     if (!orders) return []
-    const { ORDER_PLACED: placed = 0, PROCESSING: packing = 0 } = orders.counts
+    const placed = orders.counts.ORDER_PLACED || 0
+    const toShip = beforeShipping.slice(1)
+    const packing = toShip.reduce((sum, status) => sum + (orders.counts[status] || 0), 0)
     return [
         { label: 'New orders', count: placed, href: can('orders.read') ? '/store/orders?status=ORDER_PLACED' : '/store/shipping', page: '/store/shipping' },
-        { label: 'Orders to ship', count: packing, href: can('orders.read') ? '/store/orders?status=PROCESSING' : '/store/shipping', page: '/store/shipping' },
+        { label: 'Orders to ship', count: packing, href: can('orders.read') ? `/store/orders?status=${toShip}` : '/store/shipping', page: '/store/shipping' },
         { label: 'Returns to answer', count: orders.newReturns || 0, href: '/store/returns?status=REQUESTED', page: '/store/returns' },
     ]
 }
@@ -131,6 +135,7 @@ const StoreLayout = ({ children }) => {
                 image: storeInfo?.logo,
             }}
         >
+            {can('orders.read') && <OrderAlerts />}
             {tour && !staffUser && <StoreTour from={tour} />}
             {onTrial(storeInfo) && (
                 <p className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-600">

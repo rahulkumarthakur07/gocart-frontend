@@ -43,7 +43,7 @@ const CustomerDrawer = ({ customer, onClose }) => {
                             <li key={order.id} className="flex items-center justify-between gap-3 py-3">
                                 <div className="min-w-0">
                                     <p className="text-slate-800">{new Date(order.createdAt).toLocaleDateString()}</p>
-                                    <p className="truncate text-xs text-slate-400">{order.id}</p>
+                                    <p className="truncate text-xs text-slate-400">{order.number}</p>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-3">
                                     <span className="font-medium text-slate-800">{formatMoney(order.total, order.currency)}</span>

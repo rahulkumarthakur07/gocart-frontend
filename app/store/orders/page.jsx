@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import OrderPanel from "@/components/store/OrderPanel"
 import StatusPill from "@/components/dashboard/StatusPill"
 import Pills from "@/components/dashboard/Pills"
@@ -16,19 +17,35 @@ const control = "h-[42px] rounded-[10px] border border-slate-200 bg-white px-3 t
 export default function StoreOrders() {
     const list = useList('/api/vendor/orders', { sort: 'created', dir: 'desc' })
     const { data, failed, query, choose, fresh } = list
+    // Which order is asked for in the address, by a notification or an email.
+    const asked = useSearchParams().get('open')
     const [openId, setOpenId] = useState(null)
     const [detail, setDetail] = useState(null)
     const [mobileOpen, setMobileOpen] = useState(false)
 
-    const selected = data?.items.find((order) => order.id === openId) || data?.items[0]
-    const order = detail?.id === selected?.id ? detail : selected
+    // It may be on another page of the list.
+    const wanted = openId || data?.items[0]?.id
+    const selected = data?.items.find((order) => order.id === wanted)
+    const order = detail && detail.id === wanted ? detail : selected
 
     useEffect(() => {
-        if (!selected) return setDetail(null)
+        if (!asked) return
+        setOpenId(asked)
+        setMobileOpen(true)
+        // Taken out, so that the same order can be asked for again.
+        const others = new URLSearchParams(window.location.search)
+        others.delete('open')
+        window.history.replaceState(null, '', `${window.location.pathname}${others.size ? `?${others}` : ''}`)
+    }, [asked])
+
+    useEffect(() => {
+        if (!wanted) return setDetail(null)
         let live = true
-        api(`/api/vendor/orders/${selected.id}`).then((row) => live && setDetail(row)).catch(() => live && setDetail(selected))
+        // An order that is not there, such as one of an old link: the first of the list instead.
+        api(`/api/vendor/orders/${wanted}`).then((row) => live && setDetail(row)).catch((error) => live && error.status === 404 && setOpenId(null))
         return () => { live = false }
-    }, [selected?.id])
+        // Again when the list has news about it, such as a customer who cancelled.
+    }, [wanted, selected?.status])
 
     if (!data) return failed ? <p className="py-20 text-center text-slate-400">{failed}</p> : <Loading />
 
@@ -65,12 +82,12 @@ export default function StoreOrders() {
                                     <button
                                         type="button"
                                         onClick={() => { setOpenId(row.id); setMobileOpen(true) }}
-                                        aria-current={row.id === selected.id ? 'true' : undefined}
-                                        className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-slate-200 px-4 py-3 text-left hover:bg-slate-50 ${row.id === selected.id ? 'bg-green-50 shadow-[inset_3px_0_#00a63e]' : ''}`}
+                                        aria-current={row.id === wanted ? 'true' : undefined}
+                                        className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-slate-200 px-4 py-3 text-left hover:bg-slate-50 ${row.id === wanted ? 'bg-green-50 shadow-[inset_3px_0_#00a63e]' : ''}`}
                                     >
                                         <b className="truncate text-slate-800">{row.user?.name || row.address?.name}</b>
                                         <b className="justify-self-end tabular-nums text-slate-800">{row.total != null ? formatMoney(row.total, row.currency) : ''}</b>
-                                        <small className="tabular-nums text-slate-500">#{String(row.id).slice(-6)}, {new Date(row.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small>
+                                        <small className="tabular-nums text-slate-500">{row.number}, {new Date(row.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small>
                                         <span className="justify-self-end"><StatusPill value={row.status} /></span>
                                     </button>
                                 </li>
@@ -85,7 +102,7 @@ export default function StoreOrders() {
                         )}
                     </section>
                     <div className="odetail min-h-0 overflow-y-auto">
-                        {order && <OrderPanel key={order.id} order={order} onChange={setDetail} onBack={() => setMobileOpen(false)} />}
+                        {order && <OrderPanel key={`${order.id} ${order.status} ${order.isPaid}`} order={order} onChange={setDetail} onBack={() => setMobileOpen(false)} />}
                     </div>
                 </div>
             )}

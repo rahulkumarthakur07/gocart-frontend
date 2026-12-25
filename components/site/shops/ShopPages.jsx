@@ -2,10 +2,11 @@
 import { useContext, useEffect, useState } from "react"
 import { ArrowLeftIcon, ArrowRightIcon, ListFilterIcon, SearchIcon } from "lucide-react"
 import { useDispatch } from "react-redux"
+import { MultiStoreNote, StoreHead, StoreSums } from "@/components/CartStore"
 import Counter from "@/components/Counter"
 import OrderSummary from "@/components/OrderSummary"
 import ProductImage from "@/components/ProductImage"
-import { issueText, useCartQuote } from "@/lib/cart-quote"
+import { byStore, issueText, useCartQuote } from "@/lib/cart-quote"
 import { deliveryText } from "@/lib/delivery"
 import { addToCart, deleteItemFromCart } from "@/lib/features/cart/cartSlice"
 import { formatMoney, offerLabel } from "@/lib/money"
@@ -231,53 +232,53 @@ export const ProductPage = () => {
 const summaryLook = {
     box: 'sum',
     heading: 'sum-title',
-    select: 'field',
     coupon: 'field',
     apply: 'btn',
     button: 'btn',
-    address: {
-        overlay: 'items-start overflow-y-auto bg-black/50 p-4 sm:items-center',
-        box: 'form-box relative my-auto max-w-lg gap-3 p-6 pt-8 sm:p-9',
-        heading: 'form-title',
-        accent: '',
-        field: 'field',
-        phone: 'field',
-        button: 'btn mt-3',
-    },
 }
 
 const LiveCart = () => {
     const { store } = useSite()
     const dispatch = useDispatch()
-    const { quote, failed, fetchQuote, applyCoupon, removeCoupon } = useCartQuote()
+    const { quote, failed, applyCoupon, removeCoupon } = useCartQuote()
 
     if (failed) return <Empty><p>Could not load your cart. Reload the page to try again.</p></Empty>
     if (!quote) return <CartSkeleton />
     if (!quote.items.length) return <Empty><p>Your cart is empty.</p><Go to={{ name: 'products' }} className="btn">See products <ArrowRightIcon size={18} /></Go></Empty>
+    const groups = byStore(quote)
     return (
         <div className="two pay">
-            <ul>
-                {quote.items.map((item) => {
-                    // A shopper has one cart for all stores on Yetiwize.
-                    const other = item.store.id !== store.id
-                    return (
-                        <li key={item.key} className="line">
-                            <span className="line-shot"><Product src={item.variant?.image || item.images[0]} size={200} /></span>
-                            <div>
-                                {other ? <b>{item.name}</b> : <Go to={{ name: 'product', id: item.id }}><b>{item.name}</b></Go>}
-                                <p className="small">{[optionText(item.variant), item.quantity > 1 && `${formatMoney(item.price, item.currency)} each`, other && `from ${item.store.name}`].filter(Boolean).join(', ')}</p>
-                                {item.issue && <p className="low">{issueText[item.issue](item)}</p>}
-                                <div className="stepper"><Counter itemKey={item.key} max={item.availableQuantity} /></div>
-                            </div>
-                            <div className="end">
-                                <b>{formatMoney(item.price * item.quantity, item.currency)}</b>
-                                <button type="button" aria-label={`Remove ${item.name}`} onClick={() => dispatch(deleteItemFromCart({ key: item.key }))} className="link">Remove</button>
-                            </div>
-                        </li>
-                    )
-                })}
-            </ul>
-            <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon} refresh={fetchQuote} cartPath={pathOf(store, { name: 'cart' })} look={summaryLook} />
+            <div className="space-y-10">
+                <MultiStoreNote count={groups.length} />
+                {groups.map(({ store: seller, sums, items }) => (
+                    <section key={seller.id} aria-label={seller.name}>
+                        <StoreHead store={seller} className="mb-4" />
+                        <ul>
+                            {items.map((item) => {
+                                // A shopper has one cart for all stores on Yetiwize.
+                                const other = item.store.id !== store.id
+                                return (
+                                    <li key={item.key} className="line">
+                                        <span className="line-shot"><Product src={item.variant?.image || item.images[0]} size={200} /></span>
+                                        <div>
+                                            {other ? <b>{item.name}</b> : <Go to={{ name: 'product', id: item.id }}><b>{item.name}</b></Go>}
+                                            <p className="small">{[optionText(item.variant), item.quantity > 1 && `${formatMoney(item.price, item.currency)} each`].filter(Boolean).join(', ')}</p>
+                                            {item.issue && <p className="low">{issueText[item.issue](item)}</p>}
+                                            <div className="stepper"><Counter itemKey={item.key} max={item.availableQuantity} /></div>
+                                        </div>
+                                        <div className="end">
+                                            <b>{formatMoney(item.price * item.quantity, item.currency)}</b>
+                                            <button type="button" aria-label={`Remove ${item.name}`} onClick={() => dispatch(deleteItemFromCart({ key: item.key }))} className="link">Remove</button>
+                                        </div>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                        <StoreSums sums={sums} className="ml-auto mt-4 max-w-64" />
+                    </section>
+                ))}
+            </div>
+            <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon} cartPath={pathOf(store, { name: 'cart' })} look={summaryLook} />
         </div>
     )
 }

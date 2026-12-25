@@ -1,10 +1,11 @@
 'use client'
 import { useDispatch } from "react-redux"
 import { SearchIcon, Trash2Icon } from "lucide-react"
+import { MultiStoreNote, StoreHead, StoreSums } from "@/components/CartStore"
 import Counter from "@/components/Counter"
 import OrderSummary from "@/components/OrderSummary"
 import ProductImage from "@/components/ProductImage"
-import { issueText, useCartQuote } from "@/lib/cart-quote"
+import { byStore, issueText, useCartQuote } from "@/lib/cart-quote"
 import { addToCart, deleteItemFromCart } from "@/lib/features/cart/cartSlice"
 import { deliveryText } from "@/lib/delivery"
 import { returnText } from "@/lib/returns"
@@ -215,25 +216,15 @@ const wideButton = `${display.className} rounded-full bg-play-ink py-4 text-base
 const summaryLook = {
     box: 'rounded-[2rem] bg-white lg:max-w-none',
     heading: `${title} text-2xl`,
-    select: `${field} h-12`,
     coupon: `${field} h-11 min-w-0`,
     apply: `${display.className} rounded-full bg-play-ink px-5 font-semibold hover:bg-play-violet`,
     button: wideButton,
-    address: {
-        overlay: 'items-start overflow-y-auto bg-play-ink/50 p-4 sm:items-center',
-        box: 'relative my-auto max-w-lg gap-3 rounded-[2.5rem] bg-white p-6 pt-8 sm:p-10',
-        heading: `${title} mb-3 pr-10 text-3xl sm:text-4xl`,
-        accent: 'text-play-violet',
-        field: `${field} h-13`,
-        phone: 'h-13 rounded-full border border-transparent bg-play-cream text-sm focus-within:border-play-violet',
-        button: `${wideButton} mt-3`,
-    },
 }
 
 const LiveCart = () => {
     const { store } = useSite()
     const dispatch = useDispatch()
-    const { quote, failed, fetchQuote, applyCoupon, removeCoupon } = useCartQuote()
+    const { quote, failed, applyCoupon, removeCoupon } = useCartQuote()
 
     if (failed) return <Empty>Could not load your cart. Reload the page to try again.</Empty>
     if (!quote) return <CartSkeleton />
@@ -243,30 +234,40 @@ const LiveCart = () => {
             <Go to={{ name: 'products' }} className={`${darkButton} mt-6`}>See products <Arrow /></Go>
         </Empty>
     )
+    const groups = byStore(quote)
     return (
         <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-            <ul className="space-y-4">
-                {quote.items.map((item, index) => {
-                    // A shopper has one cart for all stores on Yetiwize.
-                    const other = item.store.id !== store.id
-                    const name = <span className={`${display.className} text-lg font-semibold text-play-ink`}>{item.name}</span>
-                    return (
-                        <li key={item.key} className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-white p-3 pr-5">
-                            <span className={`flex size-24 shrink-0 items-center justify-center rounded-3xl ${tiles[index % 4]}`}><Product src={item.variant?.image || item.images[0]} className="size-16" /></span>
-                            <div className="min-w-0 flex-1 basis-40">
-                                {other ? name : <Go to={{ name: 'product', id: item.id }} className="hover:underline">{name}</Go>}
-                                <p className="text-sm text-play-ink/50">{optionText(item.variant) || item.category}{other && ` • from ${item.store.name}`}</p>
-                                <p className="mt-1 text-sm text-play-ink/70">{formatMoney(item.price, item.currency)} each</p>
-                                {item.issue && <p className="mt-1 text-sm font-medium text-red-600">{issueText[item.issue](item)}</p>}
-                            </div>
-                            <div className="rounded-full bg-play-cream px-1 [&>div]:border-0"><Counter itemKey={item.key} max={item.availableQuantity} /></div>
-                            <p className={`${title} min-w-20 text-right text-xl`}>{formatMoney(item.price * item.quantity, item.currency)}</p>
-                            <button type="button" aria-label={`Remove ${item.name}`} onClick={() => dispatch(deleteItemFromCart({ key: item.key }))} className={`${press} rounded-full p-2.5 text-play-ink/50 hover:bg-red-50 hover:text-red-600`}><Trash2Icon size={18} /></button>
-                        </li>
-                    )
-                })}
-            </ul>
-            <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon} refresh={fetchQuote} cartPath={pathOf(store, { name: 'cart' })} look={summaryLook} />
+            <div className="space-y-10">
+                <MultiStoreNote count={groups.length} className="text-play-ink" />
+                {groups.map(({ store: seller, sums, items }) => (
+                    <section key={seller.id} aria-label={seller.name} className="text-play-ink">
+                        <StoreHead store={seller} className="mb-4" />
+                        <ul className="space-y-4">
+                            {items.map((item, index) => {
+                                // A shopper has one cart for all stores on Yetiwize.
+                                const other = item.store.id !== store.id
+                                const name = <span className={`${display.className} text-lg font-semibold text-play-ink`}>{item.name}</span>
+                                return (
+                                    <li key={item.key} className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-white p-3 pr-5">
+                                        <span className={`flex size-24 shrink-0 items-center justify-center rounded-3xl ${tiles[index % 4]}`}><Product src={item.variant?.image || item.images[0]} className="size-16" /></span>
+                                        <div className="min-w-0 flex-1 basis-40">
+                                            {other ? name : <Go to={{ name: 'product', id: item.id }} className="hover:underline">{name}</Go>}
+                                            <p className="text-sm text-play-ink/50">{optionText(item.variant) || item.category}</p>
+                                            <p className="mt-1 text-sm text-play-ink/70">{formatMoney(item.price, item.currency)} each</p>
+                                            {item.issue && <p className="mt-1 text-sm font-medium text-red-600">{issueText[item.issue](item)}</p>}
+                                        </div>
+                                        <div className="rounded-full bg-play-cream px-1 [&>div]:border-0"><Counter itemKey={item.key} max={item.availableQuantity} /></div>
+                                        <p className={`${title} min-w-20 text-right text-xl`}>{formatMoney(item.price * item.quantity, item.currency)}</p>
+                                        <button type="button" aria-label={`Remove ${item.name}`} onClick={() => dispatch(deleteItemFromCart({ key: item.key }))} className={`${press} rounded-full p-2.5 text-play-ink/50 hover:bg-red-50 hover:text-red-600`}><Trash2Icon size={18} /></button>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                        <StoreSums sums={sums} className="ml-auto mt-4 max-w-64" />
+                    </section>
+                ))}
+            </div>
+            <OrderSummary quote={quote} applyCoupon={applyCoupon} removeCoupon={removeCoupon} cartPath={pathOf(store, { name: 'cart' })} look={summaryLook} />
         </div>
     )
 }

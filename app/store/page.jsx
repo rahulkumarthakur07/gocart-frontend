@@ -13,6 +13,7 @@ import { LATEST_ORDERS } from "@/components/store/StoreLayout"
 import OrderDrawer from "@/components/store/OrderDrawer"
 import { getStoredUser } from "@/lib/auth-client"
 import { formatMoney } from "@/lib/money"
+import { beforeShipping } from "@/lib/order-status"
 import { can, isStaff } from "@/lib/permissions"
 import { useLoaded } from "@/lib/loaded"
 import { rangeQuery, useRange } from "@/lib/range"
@@ -49,12 +50,13 @@ export default function Dashboard() {
 
     const { traffic, period, currency, lowStock, lowStockProducts, totalProducts, totalOrders, totalEarnings, features } = dashboardData
     const owner = !isStaff(getStoredUser())
-    const inStatus = (status) => orders ? orders.counts[status] || 0 : '…'
+    const packing = String(beforeShipping.slice(1))
+    const inStatus = (statuses) => orders ? statuses.split(',').reduce((sum, status) => sum + (orders.counts[status] || 0), 0) : '…'
     const ordersPage = (status) => seesOrders ? `/store/orders?status=${status}` : '/store/shipping'
     const waiting = [
         ...(can('orders.read', 'shipping.write') ? [
-            { count: inStatus('ORDER_PLACED'), label: 'New orders', hint: 'Start packing', href: ordersPage('ORDER_PLACED') },
-            { count: inStatus('PROCESSING'), label: 'Being packed', hint: 'Hand to a courier', href: ordersPage('PROCESSING') },
+            { count: inStatus('ORDER_PLACED'), label: 'New orders', hint: 'Confirm them', href: ordersPage('ORDER_PLACED') },
+            { count: inStatus(packing), label: 'To pack and ship', hint: 'Hand to a courier', href: ordersPage(packing) },
         ] : []),
         ...(seesOrders ? [{ count: orders ? orders.newReturns || 0 : '…', label: 'Return requests', hint: 'Approve or decline', href: '/store/returns?status=REQUESTED' }] : []),
         ...(can('reviews.read') ? [{ count: unanswered ? unanswered.total : '…', label: 'Reviews to answer', hint: 'Write a reply', href: '/store/reviews?reply=no' }] : []),
@@ -156,7 +158,7 @@ export default function Dashboard() {
                                                     </button>
                                                 </td>
                                                 <td className="px-3 py-2.5">
-                                                    <button type="button" onClick={() => setOpen(order)} className="font-semibold tabular-nums text-slate-800 hover:underline">#{String(order.id).slice(-6)}</button>
+                                                    <button type="button" onClick={() => setOpen(order)} className="font-semibold tabular-nums text-slate-800 hover:underline">{order.number}</button>
                                                 </td>
                                                 <td className="px-3 py-2.5"><StatusPill value={order.status} /></td>
                                                 <td className="px-5 py-2.5 text-right font-semibold tabular-nums text-slate-800">{order.total != null ? formatMoney(order.total, order.currency) : '—'}</td>

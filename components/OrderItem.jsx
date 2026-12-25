@@ -8,6 +8,7 @@ import RatingModal from "./RatingModal";
 import ProductImage from "./ProductImage";
 import { formatMoney } from "@/lib/money";
 import { optionText } from "@/lib/options";
+import { statusText } from "@/lib/order-status";
 
 const Tracking = ({ order: { courier, trackingNumber, trackingUrl }, className }) => (courier || trackingNumber || trackingUrl) && (
     <div className={`text-xs ${className}`}>
@@ -76,7 +77,7 @@ const OrderItem = ({ order, onCancel, onChange }) => {
                             }`}
                     >
                         <DotIcon size={10} className="scale-250" />
-                        {order.status.split('_').join(' ').toLowerCase()}
+                        {statusText[order.status]}
                     </div>
                     <Tracking order={order} className="text-center" />
                     <OrderReturns order={order} onChange={onChange} />
@@ -94,7 +95,7 @@ const OrderItem = ({ order, onCancel, onChange }) => {
                     <br />
                     <div className="flex items-center">
                         <span className='text-center mx-auto px-6 py-1.5 rounded bg-green-100 text-green-700' >
-                            {order.status.replace(/_/g, ' ').toLowerCase()}
+                            {statusText[order.status]}
                         </span>
                         {order.status === 'ORDER_PLACED' && <button onClick={() => onCancel(order)} className="mx-auto text-red-500">Cancel order</button>}
                     </div>

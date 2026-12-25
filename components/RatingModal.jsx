@@ -9,7 +9,8 @@ import { api } from '@/lib/api';
 import { addRating } from '@/lib/features/rating/ratingSlice';
 import Required from '@/components/Required';
 
-const RatingModal = ({ ratingModal, setRatingModal }) => {
+// save(body) sends the review. Without it that is as the signed-in shopper.
+const RatingModal = ({ ratingModal, setRatingModal, save }) => {
 
     const dispatch = useDispatch();
     const [rating, setRating] = useState(0);
@@ -23,8 +24,9 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
             throw new Error('Write a short review');
         }
 
-        const saved = await api('/api/ratings', { method: 'POST', body: { ...ratingModal, rating, review } });
-        dispatch(addRating(saved));
+        const body = { ...ratingModal, rating, review };
+        if (save) await save(body);
+        else dispatch(addRating(await api('/api/ratings', { method: 'POST', body })));
         setRatingModal(null);
     }
 

@@ -1,3 +1,5 @@
+import { shortStatus } from "@/lib/order-status"
+
 const tones = {
     approved: 'bg-emerald-50 text-emerald-600',
     active: 'bg-emerald-50 text-emerald-600',
@@ -16,6 +18,9 @@ const tones = {
     trialing: 'bg-sky-50 text-sky-600',
     scheduled: 'bg-sky-50 text-sky-600',
     shipped: 'bg-sky-50 text-sky-600',
+    confirmed: 'bg-sky-50 text-sky-600',
+    ready_for_dispatch: 'bg-sky-50 text-sky-600',
+    out_for_delivery: 'bg-sky-50 text-sky-600',
     order_placed: 'bg-amber-50 text-amber-600',
     placed: 'bg-amber-50 text-amber-600',
     rejected: 'bg-slate-100 text-slate-500',
@@ -28,18 +33,11 @@ const tones = {
     out_of_stock: 'bg-red-50 text-red-500',
 }
 
-const names = {
-    order_placed: 'Placed',
-    processing: 'Processing',
-    shipped: 'Shipped',
-    delivered: 'Delivered',
-    cancelled: 'Cancelled',
-}
-
-const StatusPill = ({ value, tone }) => {
+// label is for shoppers, who read the longer names.
+const StatusPill = ({ value, tone, label: given }) => {
     const key = String(tone || value || '').toLowerCase().replaceAll(' ', '_')
     const raw = String(value || '').replaceAll('_', ' ').trim().toLowerCase()
-    const label = names[String(value || '').toLowerCase().replaceAll(' ', '_')] || (raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : '')
+    const label = given || shortStatus[value] || (raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : '')
 
     return (
         <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[13px] font-medium leading-none ${tones[key] || 'bg-slate-100 text-slate-500'}`}>

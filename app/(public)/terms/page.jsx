@@ -6,17 +6,18 @@ export default function Terms() {
     return (
         <PolicyPage
             title="Terms of use"
-            updated="December 24, 2026"
+            updated="December 25, 2026"
             intro="By creating an account, ordering or opening a store on Yetiwize you agree to these terms."
             sections={[
                 ['Who sells to you', 'Every product is sold by the store named on its page, not by Yetiwize. When you order, you buy from that store. It is responsible for the product, the delivery and any return. A cart with products of several stores becomes one order for each store.'],
+                ['Ordering without an account', 'You do not need an account to order. We confirm your email address with a code and send the order there. Anyone with the link in that email can see and cancel the order, so keep it to yourself.'],
                 ['Your account', 'Give correct details, keep your password to yourself and tell us if someone else uses your account. One person may not pretend to be another.'],
                 ['Prices, delivery and payment', [
                     'Prices are set by the store and shown in its currency. The cart shows discounts and the delivery charge before you order.',
                     'You pay in cash when the order arrives, unless the checkout offers another way.',
                     'Stock is limited. A store may cancel an order it cannot fulfil, and you then pay nothing.',
                 ]],
-                ['Cancelling and returns', 'You can cancel an order in My Orders until the store starts to prepare it. After delivery, the return policy applies.'],
+                ['Cancelling and returns', 'You can cancel an order in My orders until the store confirms it. After delivery, the return policy applies.'],
                 ['Reviews', 'Review only what you bought, and be honest and respectful. We may remove reviews that are false, insulting or against the law.'],
                 ['If you sell here', [
                     'Sell only what you own or may sell, describe it truthfully, and follow the law for your products, prices and taxes.',

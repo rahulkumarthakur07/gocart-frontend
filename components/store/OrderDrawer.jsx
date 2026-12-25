@@ -5,30 +5,20 @@ import toast from "react-hot-toast"
 import Drawer, { Fact, drawerField } from "@/components/dashboard/Drawer"
 import OrderFacts from "@/components/dashboard/OrderFacts"
 import Link from "@/components/Link"
-import OrderSteps, { FLOW } from "@/components/store/OrderSteps"
+import OrderSteps from "@/components/store/OrderSteps"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TrackingFields, { trackingChanged, trackingOf } from "@/components/store/TrackingFields"
 import { api } from "@/lib/api"
 import { getStoredUser } from "@/lib/auth-client"
-import { statusFilter } from "@/lib/filters"
 import { notify } from "@/lib/notify"
+import { canCancel, hasTracking, laterThan, nextStep, shortStatus } from "@/lib/order-status"
 import { can } from "@/lib/permissions"
 import { printOrder } from "@/lib/print-order"
 
-const statusName = (status) => statusFilter.options.find(({ value }) => value === status).label
-
-// What the main button does, by the status of the order.
-const nextStep = {
-    ORDER_PLACED: { status: 'PROCESSING', label: 'Start processing' },
-    PROCESSING: { status: 'SHIPPED', label: 'Ship this order' },
-    SHIPPED: { status: 'DELIVERED', label: 'Mark delivered' },
-}
-
 // Orders move forward only, and can be cancelled until they ship.
 const nextStatuses = (status) => {
-    if (!FLOW.includes(status) || !can('orders.write', 'shipping.write')) return []
-    const later = FLOW.slice(FLOW.indexOf(status) + 1)
-    return FLOW.indexOf(status) < FLOW.indexOf('SHIPPED') && can('orders.write') ? [...later, 'CANCELLED'] : later
+    if (!can('orders.write', 'shipping.write')) return []
+    return canCancel(status) && can('orders.write') ? [...laterThan(status), 'CANCELLED'] : laterThan(status)
 }
 
 // onChange gets the order as the API returns it after a change.
@@ -42,7 +32,7 @@ const OrderDrawer = ({ order, onChange, onClose }) => {
     // Only cash is marked by hand. A cancelled order can still be set back to not paid.
     const editsPayment = can('orders.write') && order.paymentMethod === 'COD' && (order.status !== 'CANCELLED' || order.isPaid)
     // Once it ships, or while choosing so.
-    const editsTracking = can('orders.write', 'shipping.write') && ['SHIPPED', 'DELIVERED'].includes(status)
+    const editsTracking = can('orders.write', 'shipping.write') && hasTracking(status)
     const newTracking = editsTracking && trackingChanged(order, tracking)
     const dirty = status !== order.status || isPaid !== order.isPaid || newTracking
 
@@ -85,12 +75,12 @@ const OrderDrawer = ({ order, onChange, onClose }) => {
             text={`Ordered ${new Date(order.createdAt).toLocaleString()}`}
             onClose={onClose}
             onSubmit={next.length || editsPayment || editsTracking ? save : undefined}
-            submitLabel={step ? step.label : status === 'SHIPPED' && order.status === 'PROCESSING' ? 'Mark shipped' : 'Save changes'}
+            submitLabel={step ? step.label : status === 'SHIPPED' && order.status !== 'SHIPPED' ? 'Mark shipped' : 'Save changes'}
             saving={saving}
             dirty={dirty}
         >
             <div className="flex items-center justify-between gap-3">
-                <p className="truncate text-xs text-slate-400">{order.id}</p>
+                <p className="truncate text-xs text-slate-400">{order.number}</p>
                 <button type="button" onClick={print} className="inline-flex shrink-0 items-center gap-1.5 text-green-700 hover:underline"><PrinterIcon size={14} /> Print</button>
             </div>
 
@@ -100,10 +90,10 @@ const OrderDrawer = ({ order, onChange, onClose }) => {
                 {next.length > 0 ? (
                     <label>Status
                         <select value={status} onChange={(e) => setStatus(e.target.value)} disabled={saving} className={drawerField}>
-                            {[order.status, ...next].map((value) => <option key={value} value={value}>{statusName(value)}</option>)}
+                            {[order.status, ...next].map((value) => <option key={value} value={value}>{shortStatus[value]}</option>)}
                         </select>
                     </label>
-                ) : <dl><Fact label="Status">{statusName(order.status)}</Fact></dl>}
+                ) : <dl><Fact label="Status">{shortStatus[order.status]}</Fact></dl>}
                 {editsPayment ? (
                     <label>Payment
                         <select value={isPaid ? 'yes' : 'no'} onChange={(e) => setIsPaid(e.target.value === 'yes')} disabled={saving} className={drawerField}>

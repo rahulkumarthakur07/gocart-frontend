@@ -2,7 +2,7 @@
 import { ChevronRightIcon } from 'lucide-react'
 import Link from '@/components/Link'
 
-const AuthShell = ({ eyebrow, heading, subtitle, panelText = 'Sign in to track orders, save your cart, and manage your store from one place.', children }) => {
+const AuthShell = ({ eyebrow, heading, subtitle, panelText = 'Sign in to manage your store from one place. You do not need an account to shop or to follow your orders.', children }) => {
     return (
         <div className="mx-6 min-h-[70vh] my-10">
             <div className="max-w-7xl mx-auto flex max-lg:flex-col gap-8">
