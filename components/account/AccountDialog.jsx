@@ -3,10 +3,13 @@ import { useEffect, useRef, useState } from "react"
 import { XIcon } from "lucide-react"
 import OtpInput from "@/components/auth/OtpInput"
 import PhoneInput from "@/components/PhoneInput"
+import FieldError, { errorProps } from "@/components/FieldError"
+import PasswordInput from "@/components/PasswordInput"
 import Required from "@/components/Required"
 import { api } from "@/lib/api"
 import { saveSession } from "@/lib/auth-client"
 import { thumbUrl } from "@/lib/images"
+import { EMAIL, MIN_PASSWORD, useValidation } from "@/lib/validation"
 import AddressFields, { EMPTY_ADDRESS } from "./AddressFields"
 import "./account.css"
 
@@ -14,20 +17,6 @@ const post = (path, body) => api(path, { method: 'POST', body })
 const said = (error) => error.status ? error.message : 'No connection. Check your internet and try again.'
 
 const Wordmark = () => <b>yetiwize.</b>
-const Password = ({ label = 'Password', isNew, ...props }) => {
-    const [shown, setShown] = useState(false)
-    return (
-        <div>
-            <label><span>{label}<Required /></span>
-                <input type={shown ? 'text' : 'password'} autoComplete={isNew ? 'new-password' : 'current-password'} minLength={isNew ? 8 : undefined} maxLength={72} className="account-field" required {...props} />
-            </label>
-            <div className="account-row" style={{ marginTop: '0.25rem' }}>
-                <span className="account-lead" style={{ margin: 0 }}>{isNew && 'At least 8 characters'}</span>
-                <button type="button" className="account-link" onClick={() => setShown(!shown)}>{shown ? 'Hide password' : 'Show password'}</button>
-            </div>
-        </div>
-    )
-}
 
 // Making an account, signing in and a new password, without leaving the page: what somebody was
 // doing is still there afterwards. The same for every store. `look` is that of the store.
@@ -46,6 +35,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
     const [code, setCode] = useState(null)
     const [digits, setDigits] = useState('')
     const [resetToken, setResetToken] = useState('')
+    const { errors, setErrors, form: formProps, check: isFilled } = useValidation()
     const [now, setNow] = useState(() => Date.now())
 
     useEffect(() => {
@@ -65,7 +55,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
     }, [step])
 
     const set = (event) => { setForm({ ...form, [event.target.name]: event.target.value }); setError('') }
-    const go = (next, text = '') => { setStep(next); setError(''); setNote(text); setDigits('') }
+    const go = (next, text = '') => { setStep(next); setError(''); setNote(text); setDigits(''); setErrors({}) }
     const signIn = (data, created = false) => {
         saveSession(data)
         onDone({ user: data.user, created })
@@ -75,7 +65,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
     // Runs one request at a time.
     const run = (work) => async (event) => {
         event?.preventDefault()
-        if (busy) return
+        if (busy || (event?.type === 'submit' && !isFilled(event.currentTarget))) return
         setBusy(true)
         setError('')
         try {
@@ -88,7 +78,6 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
 
     const register = run(async () => {
         const { name, email, phone, whatsapp, password, address } = form
-        if (!phone) throw Object.assign(new Error('Enter your mobile number'), { status: 400 })
         try {
             const { registrationId, resendIn } = await post('/api/account/register', { name, email, phone, whatsapp, password, address })
             setCode({ id: registrationId, resendAt: Date.now() + resendIn * 1000 })
@@ -143,8 +132,16 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
     const titles = { register: 'Create your account', login: 'Sign in', forgot: 'Forgot your password?', code: 'Check your email', password: 'Choose a new password' }
     const submits = { register, login, forgot, code: check, password: reset }
     const buttons = { register: 'Create account', login: 'Sign in', forgot: 'Send me a code', code: 'Confirm', password: 'Save and sign in' }
-    const email = <label><span>Email<Required /></span><input type="email" name="email" value={form.email} onChange={set} autoComplete="email" maxLength={254} placeholder="name@example.com" className="account-field" required /></label>
-    const password = (props) => <Password name="password" value={form.password} onChange={set} {...props} />
+    const email = <label><span>Email<Required /></span><input type="email" name="email" value={form.email} onChange={set} autoComplete="email" maxLength={254} pattern={EMAIL} placeholder="name@example.com" className="account-field" required {...errorProps(errors, 'email')} /><FieldError errors={errors} name="email" /></label>
+    const password = (isNew, text = 'Password') => (
+        <div>
+            <label className="account-label" htmlFor="account-password">{text}<Required /></label>
+            <PasswordInput id="account-password" name="password" value={form.password} onChange={set} autoComplete={isNew ? 'new-password' : 'current-password'} minLength={isNew ? MIN_PASSWORD : undefined} className="account-field" required {...errorProps(errors, 'password')} />
+            <FieldError errors={errors} name="password" />
+            {isNew && !errors.password && <p className="account-hint">At least {MIN_PASSWORD} characters</p>}
+            {!isNew && <button type="button" className="account-link" style={{ marginTop: '0.5rem', fontSize: '0.875rem' }} disabled={busy} onClick={() => go('forgot')}>Forgot password?</button>}
+        </div>
+    )
     const wait = code && Math.max(0, Math.ceil((code.resendAt - now) / 1000))
 
     return (
@@ -164,28 +161,29 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
                     {step === 'password' && form.email}
                 </p>
 
-                <form onSubmit={submits[step]} className="account-form">
+                <form {...formProps} onSubmit={submits[step]} className="account-form">
                     {note && <p role="status" className="account-note">{note}</p>}
 
                     {step === 'register' && (
                         <>
-                            <label><span>Full name<Required /></span><input name="name" value={form.name} onChange={set} autoComplete="name" maxLength={80} className="account-field" required /></label>
+                            <label><span>Full name<Required /></span><input name="name" value={form.name} onChange={set} autoComplete="name" maxLength={80} className="account-field" required {...errorProps(errors, 'name')} /><FieldError errors={errors} name="name" /></label>
                             {email}
                             <div>
                                 <label className="account-label" htmlFor="account-phone">Mobile number<Required /></label>
-                                <PhoneInput id="account-phone" name="phone" value={form.phone} onChange={(phone) => { setForm({ ...form, phone }); setError('') }} placeholder="98XXXXXXXX" className="account-field account-phone" required />
+                                <PhoneInput mobile id="account-phone" name="phone" value={form.phone} onChange={(phone) => { setForm({ ...form, phone }); setError('') }} placeholder="98XXXXXXXX" className="account-field account-phone" required {...errorProps(errors, 'phone')} />
+                                <FieldError errors={errors} name="phone" />
                                 <label className="account-toggle" style={{ marginTop: '0.625rem' }}>
                                     <input type="checkbox" role="switch" checked={form.whatsapp} onChange={(event) => setForm({ ...form, whatsapp: event.target.checked })} />
                                     <span>This number has WhatsApp.</span>
                                 </label>
                             </div>
-                            <AddressFields value={form.address} onChange={(address) => { setForm({ ...form, address }); setError('') }} className="account-field" pair="account-pair" />
-                            {password({ isNew: true })}
+                            <AddressFields value={form.address} onChange={(address) => { setForm({ ...form, address }); setError('') }} className="account-field" pair="account-pair" errors={errors} />
+                            {password(true)}
                         </>
                     )}
-                    {step === 'login' && <>{email}{password()}</>}
+                    {step === 'login' && <>{email}{password(false)}</>}
                     {step === 'forgot' && email}
-                    {step === 'password' && password({ isNew: true, label: 'New password' })}
+                    {step === 'password' && password(true, 'New password')}
                     {step === 'code' && <div className="account-code"><OtpInput value={digits} onChange={(value) => { setDigits(value); setError('') }} disabled={busy || code.over} /></div>}
 
                     <p role="alert" className="account-error empty:hidden">{error}</p>
@@ -195,10 +193,7 @@ const AccountDialog = ({ mode = 'register', values = {}, look, onDone }) => {
                 <div className="account-row" style={{ marginTop: '1rem' }}>
                     {step === 'register' && <p>Have an account? <button type="button" className="account-link" disabled={busy} onClick={() => go('login')}>Sign in</button></p>}
                     {step === 'login' && (
-                        <>
-                            <p>New here? <button type="button" className="account-link" disabled={busy} onClick={() => go('register')}>Create an account</button></p>
-                            <button type="button" className="account-link" disabled={busy} onClick={() => go('forgot')}>Forgot password?</button>
-                        </>
+                        <p>New here? <button type="button" className="account-link" disabled={busy} onClick={() => go('register')}>Create an account</button></p>
                     )}
                     {step === 'code' && (
                         <>

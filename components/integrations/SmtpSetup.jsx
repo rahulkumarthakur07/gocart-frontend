@@ -4,6 +4,7 @@ import { api } from "@/lib/api"
 import { getStoredUser } from "@/lib/auth-client"
 import { notify } from "@/lib/notify"
 import Required from "@/components/Required"
+import PasswordInput from "@/components/PasswordInput"
 
 const emptyForm = {
     enabled: false,
@@ -98,7 +99,7 @@ const SmtpSetup = ({ loadPath, savePath, testPath, defaultFromName = 'Yetiwize',
                 </label>
                 <label className="mt-5 flex flex-col gap-2">
                     <span>Password{needsPassword && <Required />}</span>
-                    <input aria-required={needsPassword} name="password" value={form.password} onChange={onChange} type="password" placeholder={hasPassword ? 'Leave blank to keep current password' : 'SMTP password'} className={field} />
+                    <PasswordInput aria-required={needsPassword} name="password" value={form.password} onChange={onChange} autoComplete="off" placeholder={hasPassword ? 'Leave blank to keep current password' : 'SMTP password'} className={field} />
                 </label>
                 <label className="mt-5 flex flex-col gap-2">
                     <span>From email{form.enabled && <Required />}</span>

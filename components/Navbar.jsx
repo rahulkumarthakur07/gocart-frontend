@@ -2,12 +2,12 @@
 import { CircleHelp, CircleUser, LogOut, Package, Plug, Search, ShoppingBag, ShoppingCart, X } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/Link";
-import AccountLink from "@/components/account/AccountLink";
+import { askAccount } from "@/lib/account";
 import mark from "@/assets/mark.png";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import ProfileMenu from "@/components/ProfileMenu";
-import { clearSession, getStoredUser, homePathFor } from "@/lib/auth-client";
+import { clearSession, getStoredUser, homePathFor, signInPath } from "@/lib/auth-client";
 import { useNavigate } from "@/lib/navigation";
 import { isStaff } from "@/lib/permissions";
 
@@ -45,6 +45,15 @@ const Navbar = () => {
     const handleLogout = () => {
         clearSession()
         navigate('/', { replace: true })
+    }
+
+    // One button for everybody. Sellers go on to their dashboard, shoppers back to this page. At
+    // the checkout the dialog opens over the page, so nothing they typed is lost.
+    const signIn = (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return
+        event.preventDefault()
+        if (window.location.pathname === '/checkout') askAccount({ mode: 'login' })
+        else navigate(signInPath())
     }
 
     const profileItems = user ? [
@@ -96,12 +105,9 @@ const Navbar = () => {
                                 <ProfileMenu src={user.image} name={user.name} items={profileItems} />
                             </div>
                         ) : (
-                            <>
-                            <AccountLink mode="login" className="flex items-center gap-2 whitespace-nowrap"><CircleUser size={18} className="lg:hidden" /><span className="max-lg:hidden">Sign in</span></AccountLink>
-                            <Link href="/login" className="whitespace-nowrap px-4 lg:px-6 py-2 bg-green-700 hover:bg-green-800 transition text-white rounded-full">
-                                Seller login
+                            <Link href="/login" onClick={signIn} className="whitespace-nowrap px-4 lg:px-6 py-2 bg-green-700 hover:bg-green-800 transition text-white rounded-full">
+                                Sign in
                             </Link>
-                            </>
                         )}
 
                     </div>
@@ -128,8 +134,7 @@ const Navbar = () => {
                         )}
                         {!searchOpen && (
                             <>
-                                {!user && <AccountLink mode="login" className="rounded-full p-1.5 text-slate-600"><CircleUser size={18} /></AccountLink>}
-                                <Link href="/orders" aria-label="My orders" className="rounded-full p-1.5 text-slate-600"><Package size={18} /></Link>
+                                <Link href="/orders" aria-label="My orders" className="rounded-full p-2 text-slate-600"><Package size={18} /></Link>
                                 <Link href="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 text-slate-600">
                                     <ShoppingCart size={18} />
                                     {cartCount > 0 && <span className="absolute right-0 top-0 grid min-w-4 place-items-center rounded-full bg-slate-600 px-1 text-[10px] leading-4 text-white">{cartCount}</span>}
@@ -144,8 +149,8 @@ const Navbar = () => {
                         {user ? (
                             <ProfileMenu src={user.image} name={user.name} items={profileItems} />
                         ) : (
-                            <Link href="/login" className={`whitespace-nowrap px-3.5 py-1.5 bg-green-700 hover:bg-green-800 text-sm transition text-white rounded-full ${searchOpen ? 'hidden' : ''}`}>
-                                Sell
+                            <Link href="/login" onClick={signIn} className={`whitespace-nowrap px-3.5 py-1.5 bg-green-700 hover:bg-green-800 text-sm transition text-white rounded-full ${searchOpen ? 'hidden' : ''}`}>
+                                Sign in
                             </Link>
                         )}
                     </div>

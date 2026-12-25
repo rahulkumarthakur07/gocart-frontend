@@ -7,6 +7,8 @@ import PageTitle from "@/components/PageTitle"
 import { api } from "@/lib/api"
 import { fetchCurrentUser } from "@/lib/auth-client"
 import AddressFields, { EMPTY_ADDRESS } from "@/components/account/AddressFields"
+import FieldError, { errorProps } from "@/components/FieldError"
+import { useValidation } from "@/lib/validation"
 import PhoneInput from "@/components/PhoneInput"
 import toast from "react-hot-toast"
 import { useDispatch } from "react-redux"
@@ -15,7 +17,7 @@ import { notify } from "@/lib/notify"
 import { uploadImage } from "@/lib/upload"
 import Required from "@/components/Required"
 
-const field = "p-2 px-4 outline-none border border-slate-200 rounded w-full"
+const field = "p-2 px-4 outline-none border border-slate-200 aria-invalid:border-red-500 rounded w-full"
 
 const formOf = ({ name, phone, whatsapp, address }) => ({ name, phone, whatsapp, address: { ...EMPTY_ADDRESS, ...address } })
 
@@ -26,6 +28,7 @@ export default function Profile() {
     const [user, setUser] = useState(null)
     const [form, setForm] = useState(null)
     const { name } = form || {}
+    const { errors, form: formProps, check } = useValidation()
     // undefined: unchanged. '': removed. Otherwise the picked file and its preview.
     const [picture, setPicture] = useState(undefined)
     const [saving, setSaving] = useState(false)
@@ -52,6 +55,7 @@ export default function Profile() {
 
     const onSubmit = async (e) => {
         e.preventDefault()
+        if (!check(e.currentTarget)) return
         setSaving(true)
         const saved = await notify(save(), 'Saving profile...', 'Profile saved')
         if (saved) {
@@ -82,7 +86,7 @@ export default function Profile() {
         <>
             <PageTitle heading="Profile" text="One profile for every store on Yetiwize" linkText="Reset password" path="/forgot-password" />
 
-            <form onSubmit={onSubmit} className="flex flex-col gap-5 max-w-lg text-sm text-slate-500">
+            <form {...formProps} onSubmit={onSubmit} className="flex flex-col gap-5 max-w-lg text-sm text-slate-500">
                 <div className="flex items-center gap-4">
                     <Avatar src={image} name={name} size={72} />
                     <label className="cursor-pointer text-green-500">
@@ -91,16 +95,17 @@ export default function Profile() {
                     </label>
                     {image && <button type="button" onClick={() => setPicture('')} className="text-red-500 hover:text-red-800 transition">Remove</button>}
                 </div>
-                <label className="flex flex-col gap-2"><span>Full name<Required /></span><input name="name" value={name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className={field} required /></label>
+                <label className="flex flex-col gap-2"><span>Full name<Required /></span><input name="name" value={name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className={field} required {...errorProps(errors, 'name')} /><FieldError errors={errors} name="name" /></label>
                 <label className="flex flex-col gap-2">Email<input type="email" value={user.email} className={`${field} bg-slate-50 text-slate-400`} disabled /></label>
                 <div className="flex flex-col gap-3">
                     <label htmlFor="profile-phone">Mobile number{form.address.street && <Required />}</label>
-                    <PhoneInput id="profile-phone" name="phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} className="h-10 rounded border border-slate-200" required={Boolean(form.address.street)} />
+                    <PhoneInput mobile id="profile-phone" name="phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} className="h-10 rounded border border-slate-200" required={Boolean(form.address.street)} {...errorProps(errors, 'phone')} />
+                    <FieldError errors={errors} name="phone" />
                     <label className="flex w-fit cursor-pointer items-center gap-2"><input type="checkbox" role="switch" checked={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.checked })} className="size-4 accent-green-700" /> This number has WhatsApp.</label>
                 </div>
                 <fieldset className="flex flex-col gap-4">
                     <legend className="mb-3 text-base font-medium text-slate-700">Delivery address</legend>
-                    <AddressFields value={form.address} onChange={(address) => setForm({ ...form, address })} className={`${field} mt-2 bg-white`} pair="grid gap-4 sm:grid-cols-2" optional={!user.address && !form.address.street} />
+                    <AddressFields value={form.address} onChange={(address) => setForm({ ...form, address })} className={`${field} mt-2 bg-white`} pair="grid gap-4 sm:grid-cols-2" optional={!user.address && !form.address.street} errors={errors} />
                 </fieldset>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg bg-slate-50 px-4 py-3 text-xs">
                     <dt>Customer ID</dt><dd className="break-all text-slate-700">{user.id}</dd>

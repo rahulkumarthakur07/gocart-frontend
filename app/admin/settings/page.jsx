@@ -6,6 +6,7 @@ import AdminTabs from '@/components/admin/AdminTabs'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import Required from '@/components/Required'
+import PasswordInput from "@/components/PasswordInput"
 
 const emptyForm = {
     enabled: false,
@@ -131,7 +132,7 @@ export default function AdminSmtpPage() {
 
                 <label className="flex flex-col gap-2 mt-5">
                     <span>Password{needsPassword && <Required />}</span>
-                    <input aria-required={needsPassword} name="password" value={form.password} onChange={onChange} type="password" placeholder={hasPassword ? 'Leave blank to keep current password' : 'SMTP password'} className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-green-400" />
+                    <PasswordInput aria-required={needsPassword} name="password" value={form.password} onChange={onChange} autoComplete="off" placeholder={hasPassword ? 'Leave blank to keep current password' : 'SMTP password'} className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-green-400" />
                 </label>
 
                 <label className="flex flex-col gap-2 mt-5">

@@ -1,9 +1,12 @@
 'use client'
-import AuthShell from '@/components/auth/AuthShell'
+import AuthShell, { Problem, field, label, link, submit } from '@/components/auth/AuthShell'
+import FieldError, { errorProps } from '@/components/FieldError'
 import { api } from '@/lib/api'
 import { redirectAfterAuth, saveSession } from '@/lib/auth-client'
 import Link from '@/components/Link'
+import PasswordInput from '@/components/PasswordInput'
 import { useNavigate } from '@/lib/navigation'
+import { MIN_PASSWORD, useValidation } from '@/lib/validation'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -15,14 +18,17 @@ function ResetPasswordContent() {
     const email = searchParams.get('email') || ''
     const [form, setForm] = useState({ password: '', confirm: '' })
 
-    const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+    const [busy, setBusy] = useState(false)
+    const [problem, setProblem] = useState('')
+    const { errors, form: formProps, check } = useValidation()
+
+    const onChange = (e) => { setForm({ ...form, [e.target.name]: e.target.value }); setProblem('') }
 
     const onSubmit = async (e) => {
         e.preventDefault()
-        if (form.password !== form.confirm) {
-            toast.error('Passwords do not match')
-            return
-        }
+        if (busy || !check(e.currentTarget)) return
+        setBusy(true)
+        setProblem('')
         const resetToken = sessionStorage.getItem('gocart_reset_token')
         if (!resetToken) {
             toast.error('Verify the OTP first')
@@ -39,32 +45,33 @@ function ResetPasswordContent() {
             toast.success('Password updated')
             redirectAfterAuth(data.user, navigate)
         } catch (error) {
-            toast.error(error.message)
-            throw error
+            setProblem(error.message)
+            setBusy(false)
         }
     }
 
     return (
         <AuthShell
-            eyebrow="NEW PASSWORD"
-            heading={<>Reset your <span className="text-slate-800 font-medium">Password</span></>}
-            subtitle={email ? `Choose a new password for ${email}.` : 'Choose a new password for your Yetiwize account.'}
-            panelText="Set a new password, then continue shopping or managing your store."
+            heading={"Choose a new password"}
+            subtitle={email ? `For ${email}. You are signed in right after.` : 'For your Yetiwize account. You are signed in right after.'}
         >
-            <form onSubmit={(e) => toast.promise(onSubmit(e), { loading: 'Updating password...' })} className="flex flex-col gap-3">
-                <p>New password<Required /></p>
-                <input name="password" value={form.password} onChange={onChange} type="password" placeholder="Enter a new password" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required minLength={6} />
-
-                <p>Confirm password<Required /></p>
-                <input name="confirm" value={form.confirm} onChange={onChange} type="password" placeholder="Confirm your new password" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required minLength={6} />
-
-                <button className="bg-slate-800 text-white px-12 py-2 rounded mt-6 active:scale-95 hover:bg-slate-900 transition w-fit">
-                    Update password
-                </button>
+            <form {...formProps} onSubmit={onSubmit} className="space-y-5">
+                <Problem>{problem}</Problem>
+                <div>
+                    <label htmlFor="new-password" className={label}>New password<Required /></label>
+                    <PasswordInput id="new-password" name="password" value={form.password} onChange={onChange} autoComplete="new-password" minLength={MIN_PASSWORD} className={field} required {...errorProps(errors, 'password')} />
+                    {errors.password ? <FieldError errors={errors} name="password" /> : <small className="mt-1.5 block text-xs text-slate-500">At least {MIN_PASSWORD} characters</small>}
+                </div>
+                <div>
+                    <label htmlFor="repeat-password" className={label}>New password again<Required /></label>
+                    <PasswordInput id="repeat-password" name="confirm" value={form.confirm} onChange={onChange} autoComplete="new-password" problem={form.confirm && form.confirm !== form.password ? 'The passwords are not the same' : ''} className={field} required {...errorProps(errors, 'confirm')} />
+                    <FieldError errors={errors} name="confirm" />
+                </div>
+                <button disabled={busy} className={submit}>{busy ? 'One moment...' : 'Save and sign in'}</button>
             </form>
 
-            <p className="mt-8 text-sm">
-                <Link href="/login" className="text-green-500">Back to login</Link>
+            <p className="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-600">
+                <Link href="/login" className={link}>Back to sign in</Link>
             </p>
         </AuthShell>
     )

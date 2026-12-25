@@ -1,8 +1,10 @@
 'use client'
-import AuthShell from '@/components/auth/AuthShell'
+import AuthShell, { Problem, field, label, link, submit } from '@/components/auth/AuthShell'
+import FieldError, { errorProps } from '@/components/FieldError'
 import { api } from '@/lib/api'
 import Link from '@/components/Link'
 import { useNavigate } from '@/lib/navigation'
+import { EMAIL, useValidation } from '@/lib/validation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import Required from '@/components/Required'
@@ -10,42 +12,47 @@ import Required from '@/components/Required'
 export default function ForgotPasswordPage() {
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
+    const [busy, setBusy] = useState(false)
+    const [problem, setProblem] = useState('')
+    const { errors, form: formProps, check } = useValidation()
 
     const onSubmit = async (e) => {
         e.preventDefault()
+        if (busy || !check(e.currentTarget)) return
+        setBusy(true)
+        setProblem('')
         try {
             const data = await api('/api/auth/forgot-password', {
                 method: 'POST',
                 body: { email },
             })
             if (data.devOtp) toast.success(`Dev OTP: ${data.devOtp}`)
-            toast.success('If that email exists, an OTP has been sent')
+            toast.success('If there is an account with that email, we sent it a code')
             navigate(`/verify-otp?email=${encodeURIComponent(email)}&purpose=RESET_PASSWORD`)
         } catch (error) {
-            toast.error(error.message)
-            throw error
+            setProblem(error.message)
+            setBusy(false)
         }
     }
 
     return (
         <AuthShell
-            eyebrow="ACCOUNT RECOVERY"
-            heading={<>Forgot your <span className="text-slate-800 font-medium">Password</span></>}
-            subtitle="Enter the email on your Yetiwize account and we will send a one-time code to verify it is you."
-            panelText="Recover access with a one-time code sent to the email on your account."
+            heading={"Forgot your password?"}
+            subtitle="We send a code to your email. With it you choose a new password."
         >
-            <form onSubmit={(e) => toast.promise(onSubmit(e), { loading: 'Sending OTP...' })} className="flex flex-col gap-3">
-                <p>Email<Required /></p>
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Enter your email" className="border border-slate-300 outline-slate-400 w-full p-2 rounded" required />
-
-                <button className="bg-slate-800 text-white px-12 py-2 rounded mt-6 active:scale-95 hover:bg-slate-900 transition w-fit">
-                    Send OTP
-                </button>
+            <form {...formProps} onSubmit={onSubmit} className="space-y-5">
+                <Problem>{problem}</Problem>
+                <div>
+                    <label htmlFor="account-email" className={label}>Email<Required /></label>
+                    <input id="account-email" name="email" value={email} onChange={(e) => { setEmail(e.target.value); setProblem('') }} type="email" pattern={EMAIL} maxLength={254} autoComplete="email" placeholder="name@example.com" className={field} required {...errorProps(errors, 'email')} />
+                    <FieldError errors={errors} name="email" />
+                </div>
+                <button disabled={busy} className={submit}>{busy ? 'One moment...' : 'Send me a code'}</button>
             </form>
 
-            <p className="mt-8 text-sm">
+            <p className="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-600">
                 Remembered it?{' '}
-                <Link href="/login" className="text-green-500">Back to login</Link>
+                <Link href="/login" className={link}>Back to sign in</Link>
             </p>
         </AuthShell>
     )

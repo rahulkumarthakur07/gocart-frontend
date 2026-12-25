@@ -85,7 +85,7 @@
     outline: 3px solid color-mix(in srgb, var(--ac-accent) 25%, transparent);
     outline-offset: 0;
 }
-.account-field[aria-invalid="true"] { border-color: var(--ac-red); }
+.account-field[aria-invalid="true"], .account-phone:has([aria-invalid="true"]) { border-color: var(--ac-red); }
 .account-phone { display: flex; padding: 0; }
 .account-phone * { color: inherit; }
 .account-phone option, .account-field option { background: #fff; color: #13201a; }
@@ -139,6 +139,8 @@
 .account-link { color: var(--ac-accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .account-link:disabled { color: var(--ac-soft); text-decoration: none; cursor: default; }
 .account :is(button, a, .account-toggle input):focus-visible { outline: 3px solid color-mix(in srgb, var(--ac-accent) 45%, transparent); outline-offset: 2px; }
+.account .field-error { color: var(--ac-red); }
+.account-hint { margin-top: 0.25rem; color: var(--ac-soft); font-size: 0.75rem; }
 .account-error { color: var(--ac-red); font-size: 0.875rem; }
 .account-note { padding: 0.625rem 0.875rem; border-radius: min(var(--ac-field-radius), 12px); background: color-mix(in srgb, var(--ac-accent) 12%, var(--ac-bg)); font-size: 0.875rem; }
 .account-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font-size: 0.875rem; }

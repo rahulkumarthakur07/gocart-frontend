@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation"
 import toast from "react-hot-toast"
 import { useDispatch, useSelector } from "react-redux"
 import { MultiStoreNote, StoreHead, StoreSums } from "@/components/CartStore"
+import FieldError, { errorProps } from "@/components/FieldError"
+import PhoneInput from "@/components/PhoneInput"
 import AddressFields, { EMPTY_ADDRESS } from "@/components/account/AddressFields"
 import CheckoutCode, { sendCode } from "@/components/CheckoutCode"
 import Link from "@/components/Link"
@@ -23,9 +25,10 @@ import { rememberOrder } from "@/lib/my-orders"
 import { useNavigate } from "@/lib/navigation"
 import { optionText } from "@/lib/options"
 import { nepaliMobile } from "@/lib/phone"
+import { EMAIL, useValidation } from "@/lib/validation"
 import { forgetLinks, linksFor } from "@/lib/share-links"
 
-const field = "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-700 outline-none focus:border-green-500 disabled:bg-slate-50"
+const field = "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-slate-700 outline-none focus:border-green-500 aria-invalid:border-red-500 disabled:bg-slate-50"
 
 const Section = ({ title, text, children }) => (
     <section className="rounded-xl border border-slate-200 p-5 sm:p-6">
@@ -54,8 +57,7 @@ const Checkout = () => {
     const [pickedAddress, setPickedAddress] = useState(null)
     const [email, setEmail] = useState('')
     const [phone, setPhone] = useState('')
-    // { phone } or { email }: what is wrong with it.
-    const [wrong, setWrong] = useState({})
+    const { errors, setErrors, form: formProps, check } = useValidation()
     const [placing, setPlacing] = useState(false)
     // Set at once, so a second click finds it before the button is drawn again.
     const busy = useRef(false)
@@ -63,8 +65,6 @@ const Checkout = () => {
     // The number that gets or got a code. See lib/checkout.js.
     const [checkout, setCheckoutState] = useState(null)
     const [askingCode, setAskingCode] = useState(false)
-    const phoneInput = useRef(null)
-    const emailInput = useRef(null)
 
     const setCheckout = (next) => { setCheckoutState(next); saveCheckout(next && { ...next, form: { name, place, pickedAddress, email } }) }
     const digits = nepaliMobile(phone)
@@ -78,7 +78,7 @@ const Checkout = () => {
         if (!saved) return
         const { form } = saved
         setCheckoutState(saved)
-        setPhone(saved.phone)
+        setPhone(`+977 ${saved.phone}`)
         setName(form.name)
         setPlace(form.place)
         setPickedAddress(form.pickedAddress)
@@ -94,17 +94,17 @@ const Checkout = () => {
     }, [user])
     useEffect(() => {
         const known = addresses[0] && nepaliMobile(addresses[0].phone)
-        if (known) setPhone((current) => current || known)
+        if (known) setPhone((current) => current || `+977 ${known}`)
     }, [addresses])
 
     const refuse = (what, message) => {
-        setWrong({ [what]: message })
-        ;(what === 'phone' ? phoneInput : emailInput).current?.focus()
+        setErrors({ [what]: message })
+        document.getElementById(`checkout-${what}`)?.focus()
     }
 
     // Signing in is offered, never asked for. The page stays, and so does everything typed.
     const account = async (mode) => {
-        const result = await askAccount({ mode, storeSlug: storeSlugOf(cartPath), values: { name, email, phone: digits ? `+977 ${digits}` : '', address: place } })
+        const result = await askAccount({ mode, storeSlug: storeSlugOf(cartPath), values: { name, email, phone, address: place } })
         if (!result) return
         // The new account has the address from its form. With an older one, what was typed here counts.
         setPickedAddress(!result.created && place.street ? '' : null)
@@ -124,8 +124,7 @@ const Checkout = () => {
         event.preventDefault()
         if (busy.current) return
         if (!quote.canCheckout) return toast.error('Some items are not available. Update your cart first.')
-        if (!digits) return refuse('phone', 'Enter a Nepali mobile number with 10 digits, such as 98XXXXXXXX')
-        setWrong({})
+        if (!check(event.currentTarget)) return
         if (isConfirmed) return placeOrder(checkout)
         // The code that was sent a moment ago still works.
         if (isCurrent) { setCheckout(checkout); return setAskingCode(true) }
@@ -134,7 +133,6 @@ const Checkout = () => {
         setPlacing(true)
         try {
             await askCode(checkout?.id)
-            setPhone(digits)
             setAskingCode(true)
         } catch (error) {
             const reason = error.data?.reason
@@ -202,7 +200,7 @@ const Checkout = () => {
                 <h1 className="mb-6 mt-3 text-2xl font-semibold text-slate-800">Checkout</h1>
 
                 <div className="flex items-start gap-6 max-lg:flex-col">
-                    <form id="checkout" onSubmit={onSubmit} className="w-full min-w-0 flex-1 space-y-6">
+                    <form id="checkout" {...formProps} onSubmit={onSubmit} className="w-full min-w-0 flex-1 space-y-6">
                         <Section title="Contact" text="You do not need an account.">
                             {user === null && (
                                 <p className="mb-4 rounded-lg bg-slate-50 px-4 py-3">
@@ -212,19 +210,16 @@ const Checkout = () => {
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label htmlFor="checkout-phone">Mobile number<Required /></label>
-                                    <div className={`${field} flex items-center gap-2 py-0! focus-within:border-green-500`}>
-                                        <span className="text-slate-400">+977</span>
-                                        <input ref={phoneInput} id="checkout-phone" type="tel" name="phone" autoComplete="tel" inputMode="tel" maxLength={20} value={phone} disabled={placing} onChange={(e) => { setPhone(e.target.value); setWrong({}) }} onBlur={() => digits && setPhone(digits)} aria-invalid={Boolean(wrong.phone)} aria-describedby="checkout-phone-note" placeholder="98XXXXXXXX" className="min-w-0 flex-1 bg-transparent py-2.5 outline-none" required />
-                                    </div>
-                                    <p id="checkout-phone-note" aria-live="polite" className={`mt-1.5 flex items-center gap-1.5 text-xs ${wrong.phone ? 'text-red-500' : isConfirmed ? 'text-green-600' : 'text-slate-400'}`}>
-                                        {wrong.phone || (isConfirmed ? <><CheckCircle2Icon size={14} /> Confirmed</> : 'We send an SMS with a code here to confirm your order.')}
-                                    </p>
+                                    <PhoneInput mobile nepalOnly id="checkout-phone" name="phone" value={phone} onChange={setPhone} disabled={placing} placeholder="98XXXXXXXX" className={`${field} h-11.5 p-0! focus-within:border-green-500`} required {...errorProps(errors, 'phone')} />
+                                    <FieldError errors={errors} name="phone" />
+                                    {!errors.phone && <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${isConfirmed ? 'text-green-600' : 'text-slate-400'}`}>{isConfirmed ? <><CheckCircle2Icon size={14} /> Confirmed</> : 'We send an SMS with a code here to confirm your order.'}</p>}
                                 </div>
                                 <div>
                                     <label className="block">Email<Required />
-                                        <input ref={emailInput} type="email" name="email" autoComplete="email" maxLength={254} value={email} disabled={placing} onChange={(e) => { setEmail(e.target.value); setWrong({}) }} aria-invalid={Boolean(wrong.email)} aria-describedby="checkout-email-note" placeholder="name@example.com" className={field} required />
+                                        <input id="checkout-email" type="email" name="email" autoComplete="email" pattern={EMAIL} maxLength={254} value={email} disabled={placing} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className={field} required {...errorProps(errors, 'email')} />
                                     </label>
-                                    <p id="checkout-email-note" aria-live="polite" className={`mt-1.5 text-xs ${wrong.email ? 'text-red-500' : 'text-slate-400'}`}>{wrong.email || 'For your invoice and news about your order.'}</p>
+                                    <FieldError errors={errors} name="email" />
+                                    {!errors.email && <p className="mt-1.5 text-xs text-slate-400">For your invoice and news about your order.</p>}
                                 </div>
                             </div>
                         </Section>
@@ -241,9 +236,10 @@ const Checkout = () => {
                             {!addressId && (
                                 <div className="space-y-4">
                                     <label className="block">Full name<Required />
-                                        <input name="name" autoComplete="name" maxLength={80} value={name} disabled={placing} onChange={(e) => setName(e.target.value)} className={field} required />
+                                        <input name="name" autoComplete="name" maxLength={80} value={name} disabled={placing} onChange={(e) => setName(e.target.value)} className={field} required {...errorProps(errors, 'name')} />
+                                        <FieldError errors={errors} name="name" />
                                     </label>
-                                    <AddressFields value={place} onChange={setPlace} disabled={placing} className={field} pair="grid gap-4 sm:grid-cols-2" />
+                                    <AddressFields value={place} onChange={setPlace} disabled={placing} className={field} pair="grid gap-4 sm:grid-cols-2" errors={errors} />
                                 </div>
                             )}
                         </Section>
@@ -295,7 +291,7 @@ const Checkout = () => {
                     resend={() => askCode(checkout.id)}
                     onSent={() => {}}
                     onVerified={(confirmed) => { setCheckout(confirmed); setAskingCode(false); placeOrder(confirmed) }}
-                    onClose={() => { setAskingCode(false); setTimeout(() => phoneInput.current?.focus()) }}
+                    onClose={() => { setAskingCode(false); setTimeout(() => document.getElementById('checkout-phone')?.focus()) }}
                 />
             )}
         </div>

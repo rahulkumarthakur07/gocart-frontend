@@ -63,7 +63,7 @@ const AddressModal = ({ setShowAddressModal, onAdded, look = dialogLook }) => {
                     <input name="zip" onChange={handleAddressChange} value={address.zip} className={`outline-none w-full ${look.field}`} type="text" placeholder="Zip code" />
                     <input name="country" onChange={handleAddressChange} value={address.country} className={`outline-none w-full ${look.field}`} type="text" placeholder="Country *" required />
                 </div>
-                <PhoneInput name="phone" onChange={(phone) => setAddress({ ...address, phone })} value={address.phone} className={look.phone} placeholder="Phone *" required />
+                <PhoneInput mobile name="phone" onChange={(phone) => setAddress({ ...address, phone })} value={address.phone} className={look.phone} placeholder="Phone *" required />
                 <button className={`text-white active:scale-95 transition-all ${look.button}`}>Save address</button>
                 <button type="button" aria-label="Close" onClick={() => setShowAddressModal(false)} className="absolute top-5 right-5 text-slate-500 hover:text-slate-700"><XIcon size={30} /></button>
             </div>
