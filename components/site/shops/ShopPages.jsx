@@ -19,7 +19,7 @@ import { Go, Product, averageOf, factLabels, pathOf, relatedTo, sorts, storeRevi
 import { CartSkeleton } from "./ShopSkeleton"
 import { Badge, Cards, Empty, Paged, Price, Review, Shop, Stars, count, day } from "./kit"
 
-// The pages of a shop besides its home page, the same for all six themes. They hold no text of
+// The pages of a shop besides its home page, the same for all these themes. They hold no text of
 // the vendor's own.
 
 const Sort = ({ sort, change }) => (
@@ -229,12 +229,14 @@ export const ProductPage = () => {
     )
 }
 
+// The order summary makes the text of its buttons white. Not every theme has dark buttons.
+const buttonLook = 'btn text-(--on-btn)!'
 const summaryLook = {
     box: 'sum',
     heading: 'sum-title',
     coupon: 'field',
-    apply: 'btn',
-    button: 'btn',
+    apply: buttonLook,
+    button: buttonLook,
 }
 
 const LiveCart = () => {

@@ -8,6 +8,7 @@ import { Go, Site, networks, useThemedSite } from "../theme"
 import { CartPage, OffersPage, ProductPage, ProductsPage, ReviewsPage } from "./ShopPages"
 import ShopSkeleton from "./ShopSkeleton"
 import { InCart, Shop } from "./kit"
+import { readable } from "@/lib/site-design"
 import "./shops.css"
 
 const pages = { products: ProductsPage, product: ProductPage, offers: OffersPage, reviews: ReviewsPage, cart: CartPage }
@@ -42,7 +43,7 @@ export default function shopTheme({ theme, blocks, Card, fonts, Bar, sideFilters
         return (
             <Site.Provider value={site}>
                 <Shop.Provider value={shop}>
-                    <div data-store-site ref={storeLook} id="top" style={{ ...fonts, ...(page.look && { backgroundColor: page.look.background, color: page.look.text }) }} className={`shop t-${theme}`}>
+                    <div data-store-site ref={storeLook} id="top" style={{ ...fonts, ...(page.look && { backgroundColor: page.look.background, color: page.look.text }), ...(look.design?.primary && { '--page': look.design.primary, '--on-page': readable(look.design.primary) }) }} className={`shop t-${theme}`}>
                         <Canvas store={store} page={look} css={site.view.name === 'home'} className="flex-1">
                             {Page ? <>{nav && draw(nav)}<main><Page /></main></> : page.sections.map(draw)}
                         </Canvas>

@@ -1,7 +1,7 @@
 'use client'
-import { createContext, useContext, useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react"
 import Image from "next/image"
-import { ArrowRightIcon, ArrowUpRightIcon, BanknoteIcon, CheckIcon, ImagePlusIcon, PlusIcon, RotateCcwIcon, SearchIcon, TruckIcon, UserRoundIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, BanknoteIcon, CheckIcon, ImagePlusIcon, PackageIcon, PlusIcon, RotateCcwIcon, SearchIcon, ShoppingBagIcon, TruckIcon, UserRoundIcon } from "lucide-react"
 import AccountLink from "@/components/account/AccountLink"
 import { useDispatch, useSelector } from "react-redux"
 import Link from "@/components/Link"
@@ -9,12 +9,12 @@ import ViewLocation from "@/components/ViewLocation"
 import { addToCart } from "@/lib/features/cart/cartSlice"
 import { imageUrl, thumbUrl } from "@/lib/images"
 import { formatMoney, offerLabel } from "@/lib/money"
+import { promoOf } from "@/lib/shop-values"
 import { pickedProducts, storeCategories, storeValue, topProducts } from "@/lib/site"
 import { EditContext, Text, useSelect } from "../parts"
 import { Field, Go, Product, Paged as ThemePaged, Stars as ThemeStars, averageOf, menu, storeReviews, useSignUp, useSite } from "../theme"
 
-// The pieces the six shop themes are made of: Stride, Blocks, Notch, Bloom, Market and Drop. They
-// have the same markup, and shops.css draws them in each theme's own colors and shapes.
+// The pieces the themes in this folder are made of. They have the same markup, and shops.css draws them in each theme's own colors and shapes.
 
 // { theme, Card, FilterSide }: what the pages take from the theme they are shown in.
 export const Shop = createContext(null)
@@ -46,6 +46,18 @@ export const Account = ({ size = 22, children, ...props }) => {
     const { live } = useSite()
     return <AccountLink live={live} {...props}><UserRoundIcon size={size} strokeWidth={1.8} />{children}</AccountLink>
 }
+
+// Account, orders and cart, and the way to the search for a menu that has no search field.
+export const Acts = ({ search = true }) => (
+    <div className="acts">
+        {search && <Go to={{ name: 'products' }} aria-label="Search"><SearchIcon size={22} strokeWidth={1.8} /></Go>}
+        <Link href="/orders" aria-label="My orders"><PackageIcon size={22} strokeWidth={1.8} /></Link>
+        <Account />
+        <Go to={{ name: 'cart' }} aria-label="Cart"><ShoppingBagIcon size={22} strokeWidth={1.8} /><InCart /></Go>
+    </div>
+)
+
+export const MenuBar = (props) => <div className="wrap head-bar"><Logo /><nav aria-label="Main"><Links /></nav><Acts {...props} /></div>
 
 // The number in the cart. A preview has none.
 export const InCart = () => {
@@ -168,12 +180,15 @@ export const Title = ({ section, name = 'heading', as = 'h2', ...props }) => <Fi
 // ---- Sections
 
 export const useProducts = (section, size = 8) => {
-    const { store } = useSite()
+    const { store, page } = useSite()
     const picked = pickedProducts(store, section.props.products)
-    return picked.length ? picked : topProducts(store.products).slice(0, size)
+    if (picked.length) return picked
+    // Products on offer have a section of their own on some pages, so they are not shown twice.
+    const others = page.sections.some(({ type }) => type.endsWith('-deals')) ? store.products.filter(({ offer }) => !offer) : []
+    return topProducts(others.length < 4 ? store.products : others).slice(0, size)
 }
 
-export const SeeAll = ({ name = 'products', children = 'See all' }) => <Go to={{ name }} className="see-all">{children} <ArrowRightIcon size={20} /></Go>
+export const SeeAll = ({ name = 'products', to = { name }, children = 'See all' }) => <Go to={to} className="see-all">{children} <ArrowRightIcon size={20} /></Go>
 
 export const Products = ({ section }) => {
     const { store } = useSite()
@@ -187,6 +202,105 @@ export const Products = ({ section }) => {
             <Cards products={products} />
         </div>
     )
+}
+
+const newest = (products) => [...products].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+
+// The products with buttons above them that change which ones are shown. by: 'category' has one
+// for each of the largest categories, 'kind' has popular, new and on offer.
+export const Tabs = ({ section, by, size = 8, label = 'Show', children }) => {
+    const { store } = useSite()
+    const [open, setOpen] = useState('')
+    const select = useSelect(section, 'products')
+    const best = useProducts(section, size)
+    const lists = by === 'kind'
+        ? { Popular: best, New: newest(store.products).slice(0, size), 'On offer': topProducts(store.products).filter(({ offer }) => offer).slice(0, size) }
+        : { All: best, ...Object.fromEntries(storeCategories(store).slice(0, 5).map(({ name }) => [name, topProducts(store.products).filter(({ category }) => category === name).slice(0, size)])) }
+    const names = Object.keys(lists).filter((name) => lists[name].length)
+    const shown = names.includes(open) ? open : names[0]
+    const tabs = names.length > 2 && <div role="group" aria-label={label} className="chips">{names.map((name) => <button key={name} type="button" aria-pressed={name === shown} onClick={() => setOpen(name)}>{name}</button>)}</div>
+    if (!store.products.length) return children(null, <Empty>New products are on their way.</Empty>)
+    return children(tabs, <><PickNote section={section} select={select} /><Cards products={lists[shown]} /></>, lists[shown])
+}
+
+// The newest products. A small store shows all of its products in the list above already.
+export const useFresh = (size = 8) => {
+    const { store } = useSite()
+    return store.products.length < 5 ? [] : newest(store.products).slice(0, size)
+}
+export const NoFresh = () => <Note>Your newest products show here once you have five or more.</Note>
+export const Fresh = ({ section, size = 4 }) => {
+    const products = useFresh(size)
+    if (!products.length) return <NoFresh />
+    return (
+        <div className="wrap part">
+            <div className="see"><Title section={section} /><SeeAll to={{ name: 'products', params: { sort: 'new' } }} /></div>
+            <Cards products={products} />
+        </div>
+    )
+}
+
+// ---- Offers
+
+export const useDeals = (size = 8) => topProducts(useSite().store.products).filter(({ offer, inStock }) => offer && inStock).slice(0, size)
+export const NoDeals = () => <Note>Products on offer show here while an offer is running.</Note>
+
+// The time until the first of these offers ends. It is not known on the server, so it starts empty.
+export const TimeLeft = ({ products }) => {
+    const ends = products.map(({ offer }) => new Date(offer.endsAt).getTime())
+    const end = Math.min(...ends)
+    const [now, setNow] = useState(null)
+    useEffect(() => {
+        const tick = () => setNow(Date.now())
+        tick()
+        const timer = setInterval(tick, 1000)
+        return () => clearInterval(timer)
+    }, [])
+    const left = now === null ? null : Math.max(0, Math.floor((end - now) / 1000))
+    const parts = [['days', 86400, 1e9], ['hours', 3600, 24], ['min', 60, 60], ['sec', 1, 60]]
+    return (
+        <div className="timer">
+            <span>{ends.every((value) => value === end) ? 'Ends in' : 'The first ends in'}</span>
+            {/* Only the date is read out, not every second. */}
+            <span className="sr-only">{day(end)}</span>
+            {parts.map(([name, size, most]) => <span key={name} aria-hidden="true" className="time"><b>{left === null ? '--' : String(Math.floor(left / size) % most).padStart(2, '0')}</b>{name}</span>)}
+        </div>
+    )
+}
+
+export const Deals = ({ section, size }) => {
+    const products = useDeals(size)
+    if (!products.length) return <NoDeals />
+    return (
+        <div className="wrap part">
+            <div className="see"><Title section={section} /><TimeLeft products={products} /></div>
+            <Field section={section} name="text" className="lead" placeholder="Text" />
+            <Cards products={products} />
+        </div>
+    )
+}
+
+// A picture with words on it: the running offer, a category or what the vendor wrote.
+export const Tile = ({ section, number, className = '', children }) => {
+    const { store } = useSite()
+    const bare = useBare(section, `heading${number}`, `image${number}`)
+    if (bare) return null
+    const { image, cover, to } = promoOf(store, number, section.type !== 'arena-promo')
+    return (
+        <Go to={section.props[`heading${number}`] ? { name: 'products' } : to} className={`tile photo n${number} ${section.props[`image${number}`] || cover ? 'full' : ''} ${className}`}>
+            <span className="art"><Art section={section} name={`image${number}`} src={image} cover={cover} /></span>
+            <span className="words"><Title section={section} as="b" name={`heading${number}`} /><Field as="span" section={section} name={`text${number}`} placeholder="Text" />{children}</span>
+        </Go>
+    )
+}
+
+export const Tiles = ({ section, size, children }) => <div className="tiles" data-size={size}>{Array.from({ length: size }, (_, index) => <Tile key={index} section={section} number={index + 1}>{children}</Tile>)}</div>
+
+// { image, cover, to } of a banner.
+export const useBanner = (section) => {
+    const { store } = useSite()
+    const { image, cover, to } = promoOf(store, 1)
+    return { image, cover, to: section.props.heading ? { name: 'products' } : to, full: Boolean(section.props.image || cover) }
 }
 
 export const PickNote = ({ section, select }) => select && !section.props.products?.length && <button type="button" onClick={select} className="pick">Pick the products yourself. These are your best ones.</button>
@@ -288,6 +402,26 @@ export const About = () => {
 }
 
 export const FooterLinks = () => <nav aria-label="Pages"><Links /><Link href="/orders">My orders</Link></nav>
+
+// Type as large as its place allows: the longer the longest word, the smaller. `wide` is the
+// width of a letter, as a part of its height.
+export const fitWord = (text, most, wide = .5, room = 90) => {
+    const letters = Math.max(...text.replaceAll('*', '').split(/\s+/).map((word) => [...word].length), 4)
+    return { fontSize: `min(calc(${(room / letters).toFixed(2)}vw / var(--wide, ${wide})), ${most}px)` }
+}
+// The same for a line that must not wrap.
+export const fitLine = (text, most, wide, room) => fitWord(text.replace(/\s+/g, '_'), most, wide, room)
+
+// Pictures or cards in one row that moves sideways: with a finger, or with the two arrows.
+export const Slide = ({ head, children, label = 'products' }) => {
+    const { ref, back, next } = useSlider()
+    return (
+        <>
+            <div className="see">{head}<div className="arrows"><button type="button" onClick={back} aria-label={`Back in ${label}`}><ArrowLeftIcon size={20} /></button><button type="button" onClick={next} aria-label={`More ${label}`}><ArrowRightIcon size={20} /></button></div></div>
+            <div ref={ref} className="slide">{children}</div>
+        </>
+    )
+}
 
 // Moves a row of cards by one screen.
 export function useSlider() {
