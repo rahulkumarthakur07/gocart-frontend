@@ -3,6 +3,7 @@ import { useState } from "react"
 import Link from "@/components/Link"
 import { HistoryIcon, PencilIcon } from "lucide-react"
 import ProductImage from "@/components/ProductImage"
+import ImportDrawer from "@/components/store/ImportDrawer"
 import InventoryDrawer from "@/components/store/InventoryDrawer"
 import QuickStock from "@/components/store/QuickStock"
 import IconButton from "@/components/dashboard/IconButton"
@@ -26,6 +27,7 @@ export default function StoreInventory() {
     // What runs out first is on top.
     const list = useList('/api/vendor/inventory', { sort: 'quantity', dir: 'asc' })
     const [editing, setEditing] = useState(null)
+    const [importing, setImporting] = useState(false)
 
     const canEdit = can('inventory.write')
 
@@ -38,6 +40,7 @@ export default function StoreInventory() {
                 noun="products"
                 columns={columns}
                 empty="No products found"
+                action={canEdit && <button onClick={() => setImporting(true)} className="whitespace-nowrap rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800">Import stock</button>}
                 renderRow={(product) => (
                     <tr key={product.id} className="border-t border-slate-100 hover:bg-slate-50/70">
                         <td className="px-4 py-3">
@@ -64,6 +67,7 @@ export default function StoreInventory() {
                     </tr>
                 )}
             />
+            {importing && <ImportDrawer kind="inventory" onClose={() => setImporting(false)} />}
             {editing && <InventoryDrawer product={editing} onClose={() => setEditing(null)} onSaved={() => setEditing(null)} />}
         </>
     )

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { LinkIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import ProductImage from "@/components/ProductImage"
 import CategoryDrawer from "@/components/store/CategoryDrawer"
+import ImportDrawer from "@/components/store/ImportDrawer"
 import LinkDrawer from "@/components/store/LinkDrawer"
 import ProductDrawer from "@/components/store/ProductDrawer"
 import IconButton from "@/components/dashboard/IconButton"
@@ -35,6 +36,7 @@ const ProductsTable = ({ category }) => {
     const list = useList(`/api/vendor/products${category ? `?category=${encodeURIComponent(category)}` : ''}`, { sort: 'created', dir: 'desc' })
     // The product in the sidebar: one of the list, 'new', or null.
     const [open, setOpen] = useState(null)
+    const [importing, setImporting] = useState(false)
     const [addingCategory, setAddingCategory] = useState(false)
     // The product to make a tracked link for.
     const [linking, setLinking] = useState(null)
@@ -74,6 +76,7 @@ const ProductsTable = ({ category }) => {
                 empty={category ? 'No products in this category yet' : 'No products found'}
                 action={canEdit && (
                     <div className="flex flex-wrap gap-2">
+                        {!category && <button onClick={() => setImporting(true)} className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Import</button>}
                         {!category && <button onClick={() => setAddingCategory(true)} className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Add Category</button>}
                         <button data-tour="add-product" onClick={() => setOpen('new')} className="whitespace-nowrap rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800">Add Product</button>
                     </div>
@@ -109,6 +112,7 @@ const ProductsTable = ({ category }) => {
             />
             {open && canEdit && <ProductDrawer product={open === 'new' ? null : open} category={category} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />}
             {linking && <LinkDrawer start={{ kind: 'PRODUCT', productId: linking.id }} onClose={() => setLinking(null)} />}
+            {importing && <ImportDrawer kind="products" onClose={() => setImporting(false)} />}
             {addingCategory && <CategoryDrawer onClose={() => setAddingCategory(false)} onSaved={() => setAddingCategory(false)} />}
         </>
     )

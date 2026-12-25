@@ -14,7 +14,7 @@ const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], prelo
 const Nav = ({ section }) => (
     <header className="ar-top">
         <div className="mini"><div className="wrap"><Field as="span" section={section} name="text" placeholder="Line at the top" /><Link href="/orders">Track an order</Link></div></div>
-        <MenuBar />
+        <MenuBar orders={false} />
     </header>
 )
 

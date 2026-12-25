@@ -48,10 +48,10 @@ export const Account = ({ size = 22, children, ...props }) => {
 }
 
 // Account, orders and cart, and the way to the search for a menu that has no search field.
-export const Acts = ({ search = true }) => (
+export const Acts = ({ search = true, orders = true }) => (
     <div className="acts">
         {search && <Go to={{ name: 'products' }} aria-label="Search"><SearchIcon size={22} strokeWidth={1.8} /></Go>}
-        <Link href="/orders" aria-label="My orders"><PackageIcon size={22} strokeWidth={1.8} /></Link>
+        {orders && <Link href="/orders" aria-label="My orders"><PackageIcon size={22} strokeWidth={1.8} /></Link>}
         <Account />
         <Go to={{ name: 'cart' }} aria-label="Cart"><ShoppingBagIcon size={22} strokeWidth={1.8} /><InCart /></Go>
     </div>
