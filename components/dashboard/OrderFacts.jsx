@@ -2,6 +2,7 @@ import Avatar from "@/components/Avatar"
 import ProductImage from "@/components/ProductImage"
 import { formatMoney } from "@/lib/money"
 import { optionText } from "@/lib/options"
+import { methodName } from "@/lib/payments"
 
 // Who ordered what, where it goes and what it costs, for the drawers of the store and the admin.
 const OrderFacts = ({ order, ship = true }) => {
@@ -65,7 +66,7 @@ const OrderFacts = ({ order, ship = true }) => {
                 {sums.map(([label, value]) => <p key={label} className="flex justify-between"><span>{label}</span><span>{value}</span></p>)}
                 <p className="flex justify-between font-medium text-slate-800"><span>Total</span><span>{formatMoney(order.total, currency)}</span></p>
                 {order.refunded > 0 && <p className="flex justify-between"><span>Refunded</span><span>-{formatMoney(order.refunded, currency)}</span></p>}
-                <p className="pt-2">{order.paymentMethod === 'COD' ? 'Cash on delivery' : 'Stripe'}{order.isCouponUsed && `, coupon ${order.coupon.code} (${order.coupon.discount}% off)`}</p>
+                <p className="pt-2">{methodName(order.paymentMethod)}{order.isCouponUsed && `, coupon ${order.coupon.code} (${order.coupon.discount}% off)`}</p>
             </section>
         </>
     )

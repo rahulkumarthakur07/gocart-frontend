@@ -15,6 +15,7 @@ import { imageUrl } from "@/lib/images"
 import { offerLabel } from "@/lib/money"
 import { topProducts } from "@/lib/site"
 import { isDesigned } from "@/lib/site-design"
+import { knowMeasurementId, trackProduct, trackStorePage } from "@/lib/ga"
 import { recordVisit } from "@/lib/visits"
 import { EditContext, Hidden, Picture, Text, inner, useSelect } from "./parts"
 import DesignSite from "./DesignSite"
@@ -231,6 +232,10 @@ export default function StoreSite({ store, page, edit = null, live = false, view
         if (!live) return
         setIsOwner(getStoredUser()?.store?.id === store.id)
         if (view.name !== 'cart') recordVisit(view.name === 'product' ? { productId: view.id } : { storeId: store.id })
+        knowMeasurementId(store.id, store.analytics)
+        const product = view.name === 'product' && store.products.find(({ id }) => id === view.id)
+        if (product) trackProduct(product, store)
+        else trackStorePage(store, ['home', 'products'].includes(view.name) ? { list: store.products, name: view.name === 'home' ? 'Home' : 'Products' } : {})
     }, [live, store.id, view.name, view.id])
 
     // Those of the themes do this themselves.

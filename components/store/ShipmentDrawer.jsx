@@ -1,16 +1,18 @@
 'use client'
 import { useState } from "react"
 import Drawer from "@/components/dashboard/Drawer"
+import ParcelBox from "@/components/store/ParcelBox"
 import OrderSteps from "@/components/store/OrderSteps"
 import TrackingFields, { trackingChanged, trackingOf } from "@/components/store/TrackingFields"
 import { formatMoney } from "@/lib/money"
 import { optionText } from "@/lib/options"
+import { methodName } from "@/lib/payments"
 import { hasTracking } from "@/lib/order-status"
 
 // step is what happens next: { status, label }, or undefined once the order is delivered.
-// onMove and onTrack get what is known about the courier. Staff who
+// onMove and onTrack get what is known about the courier. onChange gets the order after its parcel was booked. Staff who
 // only ship get no prices from the API, so totals are left out for them.
-const ShipmentDrawer = ({ order, step, saving, onMove, onTrack, onClose }) => {
+const ShipmentDrawer = ({ order, step, saving, onMove, onTrack, onChange, onClose }) => {
     const { address, currency } = order
     const [tracking, setTracking] = useState(() => trackingOf(order))
     const newTracking = trackingChanged(order, tracking)
@@ -37,6 +39,7 @@ const ShipmentDrawer = ({ order, step, saving, onMove, onTrack, onClose }) => {
             <p className="truncate text-xs text-slate-400">{order.number}{order.deliveryEstimate && `, promised: ${order.deliveryEstimate}`}</p>
             <OrderSteps status={order.status} />
 
+            <ParcelBox order={order} onChange={onChange} disabled={saving} />
             {(shipped || step?.status === 'SHIPPED') && <TrackingFields value={tracking} onChange={setTracking} disabled={saving} />}
 
             <section className="mt-6 border-t border-slate-100 pt-5">
@@ -69,7 +72,7 @@ const ShipmentDrawer = ({ order, step, saving, onMove, onTrack, onClose }) => {
                 <section className="mt-6 space-y-1 border-t border-slate-100 pt-5">
                     {sums.map(([label, value]) => <p key={label} className="flex justify-between"><span>{label}</span><span>{value}</span></p>)}
                     <p className="flex justify-between font-medium text-slate-800"><span>Total</span><span>{formatMoney(order.total, currency)}</span></p>
-                    <p className="pt-2">{order.isPaid ? `Paid (${order.paymentMethod})` : order.paymentMethod === 'COD' ? 'Cash on delivery, not paid yet' : `Not paid yet (${order.paymentMethod})`}</p>
+                    <p className="pt-2">{order.isPaid ? `Paid (${methodName(order.paymentMethod)})` : order.paymentMethod === 'COD' ? 'Cash on delivery, not paid yet' : `Not paid yet (${methodName(order.paymentMethod)})`}</p>
                 </section>
             )}
         </Drawer>

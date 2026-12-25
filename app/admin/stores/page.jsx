@@ -1,6 +1,12 @@
 'use client'
+import { useState } from "react"
+import { ExternalLinkIcon, EyeIcon } from "lucide-react"
 import Avatar from "@/components/Avatar"
+import Drawer from "@/components/dashboard/Drawer"
+import RowMenu from "@/components/dashboard/RowMenu"
 import { api } from "@/lib/api"
+import { startImpersonation } from "@/lib/auth-client"
+import { useNavigate } from "@/lib/navigation"
 import { useList } from "@/lib/list"
 import { notify } from "@/lib/notify"
 import StatusPill from "@/components/dashboard/StatusPill"
@@ -16,6 +22,7 @@ const columns = [
     { label: 'Email', className: 'hidden xl:table-cell' },
     { label: 'Joined', className: 'hidden xl:table-cell', sort: 'created', desc: true },
     { label: 'Active' },
+    { label: 'Action' },
 ]
 const activeFilter = { name: 'active', label: 'Active or not', options: [{ value: 'yes', label: 'Active' }, { value: 'no', label: 'Disabled' }] }
 const planFilter = (plans = []) => ({ name: 'plan', label: 'Any plan', options: plans.map((plan) => ({ value: plan.id, label: plan.name })) })
@@ -23,6 +30,20 @@ const planFilter = (plans = []) => ({ name: 'plan', label: 'Any plan', options: 
 export default function AdminStores() {
 
     const list = useList('/api/admin/stores', { sort: 'created', dir: 'desc' })
+
+    const navigate = useNavigate()
+    // The store an admin is about to work in, or null.
+    const [asked, setAsked] = useState(null)
+    const [saving, setSaving] = useState(false)
+
+    const impersonate = async () => {
+        setSaving(true)
+        const session = await notify(api(`/api/admin/stores/${asked.id}/impersonate`, { method: 'POST' }), 'Opening the store...', `You are in ${asked.name}`)
+        setSaving(false)
+        if (!session) return
+        startImpersonation(session)
+        navigate('/store')
+    }
 
     const toggleIsActive = (store) => notify(
         api(`/api/admin/stores/${store.id}/active`, { method: 'PATCH', body: { isActive: !store.isActive } }),
@@ -67,9 +88,26 @@ export default function AdminStores() {
                                 <span className="dot absolute left-1 top-1 w-3 h-3 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></span>
                             </label>
                         </td>
+                        <td className="px-4 py-3">
+                            <RowMenu label={`Actions for ${store.name}`} items={[
+                                { label: 'Impersonate Vendor', icon: EyeIcon, onClick: () => setAsked(store) },
+                                { label: 'Open store page', icon: ExternalLinkIcon, onClick: () => window.open(`/b/${store.username}`, '_blank', 'noopener') },
+                            ]} />
+                        </td>
                     </tr>
                 )}
             />
+            {asked && (
+                <Drawer title="Impersonate Vendor" text={asked.name} onClose={() => setAsked(null)} onSubmit={impersonate} submitLabel="Open the store" saving={saving}>
+                    <p>You will see the dashboard of <b className="font-medium text-slate-800">{asked.name}</b> as {asked.user.name} sees it, for up to one hour.</p>
+                    <ul className="mt-4 list-disc space-y-2 pl-5">
+                        <li>No password is needed, shown or changed.</li>
+                        <li>Who opened which store, when, and every change made there is recorded.</li>
+                        <li>Staff, payment and courier accounts, the mail server, AI access and support messages stay closed to you.</li>
+                        <li>The bar at the top brings you back to your own account.</li>
+                    </ul>
+                </Drawer>
+            )}
         </>
     )
 }

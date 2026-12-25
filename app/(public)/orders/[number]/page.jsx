@@ -6,14 +6,17 @@ import { Message } from "@/components/Checkout"
 import { MultiStoreNote } from "@/components/CartStore"
 import Link from "@/components/Link"
 import Loading from "@/components/Loading"
+import PayPanel from "@/components/orders/PayPanel"
 import StoreOrder from "@/components/orders/StoreOrder"
 import { getToken } from "@/lib/auth-client"
 import { api } from "@/lib/api"
+import { trackCancelled, trackPurchase } from "@/lib/ga"
 import { formatMoney } from "@/lib/money"
 import { downloadInvoice, forgetOrder, keyOf, rememberOrder, trackOrder } from "@/lib/my-orders"
 import { useNavigate } from "@/lib/navigation"
 import { notify } from "@/lib/notify"
 import { overallText } from "@/lib/order-status"
+import { methodName } from "@/lib/payments"
 
 const LOOK_EVERY = 30_000
 
@@ -57,6 +60,11 @@ export default function OrderPage() {
         }
     }, [number, key])
 
+    useEffect(() => { if (order) trackPurchase(order) }, [order])
+    // Back from the provider, or the payment arrived while the page was open.
+    const [waited, setWaited] = useState(false)
+    useEffect(() => { if (order?.payment?.due) setWaited(true) }, [order?.payment?.due])
+
     // The stores move their orders while this page is open.
     useEffect(() => {
         if (!key) return
@@ -74,7 +82,9 @@ export default function OrderPage() {
     if (!order && failed) return <Message title="Could not load this order" text={failed} link={{ href: '/orders', label: 'My orders' }} />
     if (!order) return <Loading />
 
-    const { customer, orders, currency } = order
+    const { customer, orders, currency, payment } = order
+    const due = Boolean(payment?.due)
+    const paidNow = payment?.status === 'PAID' && (waited || Date.now() - new Date(orders[0].createdAt) < 10 * 60_000)
     const { street, city, state, zip, country } = customer.address
     const subtotal = orders.reduce((sum, entry) => sum + entry.orderItems.reduce((all, item) => all + item.price * item.quantity, 0), 0)
     const coupons = orders.reduce((sum, entry) => sum + entry.couponDiscount, 0)
@@ -86,28 +96,31 @@ export default function OrderPage() {
     return (
         <div className="mx-6 text-sm text-slate-500">
             <div className="mx-auto mb-24 max-w-5xl">
-                {placed ? (
+                {(placed && !payment) || (paidNow && !due) ? (
                     <div className="mt-8 flex flex-wrap items-center gap-4 rounded-xl bg-green-50 p-5 text-green-800 sm:p-6">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-green-600 text-white"><CheckIcon size={24} /></span>
                         <div className="min-w-0 flex-1 basis-60">
-                            <h1 className="text-xl font-semibold">Thank you, your order is placed</h1>
+                            <h1 className="text-xl font-semibold">{payment ? 'Thank you, your order is paid' : 'Thank you, your order is placed'}</h1>
                             <p>We are sending the details and your invoice to <b className="break-words font-medium">{customer.email}</b>. This browser remembers the order, so you can come back to it under My orders.</p>
                         </div>
                     </div>
                 ) : <Link href="/orders" className="mt-8 inline-flex items-center gap-1.5 hover:text-slate-800"><ArrowLeftIcon size={16} /> My orders</Link>}
+
+                {due && <PayPanel order={order} request={trackOrder(number, key)} onChange={setOrder} />}
+                {payment && !due && payment.status !== 'PAID' && orders.every(({ status }) => status === 'CANCELLED') && <p className="mt-8 rounded-xl bg-slate-50 p-5">This order was not paid in time, so it was cancelled. Nothing was charged. If money did leave your account, contact us with the order number and we send it back.</p>}
 
                 <div className="mb-6 mt-6 flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h2 className="text-2xl font-semibold text-slate-800">Order {order.number}</h2>
                         <p className="mt-1">{new Date(order.createdAt).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })}. <span className="font-medium text-slate-700">{overallText(orders)}</span></p>
                     </div>
-                    <button type="button" onClick={() => notify(downloadInvoice(number, key), 'Getting your invoice...', 'Invoice downloaded')} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-slate-700 hover:bg-slate-50"><DownloadIcon size={16} /> Invoice</button>
+                    {!due && <button type="button" onClick={() => notify(downloadInvoice(number, key), 'Getting your invoice...', 'Invoice downloaded')} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-slate-700 hover:bg-slate-50"><DownloadIcon size={16} /> Invoice</button>}
                 </div>
                 {failed && <p role="status" className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-amber-700">Could not get the latest news. This is what we knew last.</p>}
                 <MultiStoreNote count={orders.length} className="mb-6 bg-green-50 text-green-800" />
 
                 <div className="space-y-6">
-                    {orders.map((entry) => <StoreOrder key={entry.id} order={entry} request={request(entry.id)} onChange={setOrder} />)}
+                    {orders.map((entry) => <StoreOrder key={entry.id} order={entry} request={request(entry.id)} onChange={setOrder} onCancelled={() => trackCancelled(number, entry)} />)}
                 </div>
 
                 <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -145,12 +158,12 @@ export default function OrderPage() {
                                     <p className="pt-1 text-xs text-slate-400">These stores use different currencies, so each one has its own total.</p>
                                 </>
                             )}
-                            <p className="pt-2">Cash on delivery{orders.every(({ isPaid }) => isPaid) ? ', paid' : ''}</p>
+                            <p className="pt-2">{methodName(payment?.method ?? 'COD')}{payment?.sandbox ? ' (test mode)' : ''}{due ? ', not paid yet' : orders.every(({ isPaid }) => isPaid) ? ', paid' : ''}</p>
                         </div>
                     </section>
                 </div>
 
-                {placed && <button type="button" onClick={() => navigate('/shop')} className="mt-8 rounded-lg bg-slate-800 px-6 py-2.5 text-white hover:bg-slate-900">Continue shopping</button>}
+                {(placed || paidNow) && !due && <button type="button" onClick={() => navigate('/shop')} className="mt-8 rounded-lg bg-slate-800 px-6 py-2.5 text-white hover:bg-slate-900">Continue shopping</button>}
             </div>
         </div>
     )

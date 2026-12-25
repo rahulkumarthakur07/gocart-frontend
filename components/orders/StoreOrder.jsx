@@ -17,7 +17,7 @@ import { statusText } from "@/lib/order-status"
 
 // What one store delivers. request(path, options) asks the API about this order, and onChange gets
 // the whole purchase it answers with.
-const StoreOrder = ({ order, request, onChange }) => {
+const StoreOrder = ({ order, request, onChange, onCancelled }) => {
     const { store, currency } = order
     const [rating, setRating] = useState(null)
     const [cancelling, setCancelling] = useState(false)
@@ -27,7 +27,9 @@ const StoreOrder = ({ order, request, onChange }) => {
         setCancelling(true)
         const saved = await notify(request('/cancel', { method: 'PATCH' }), 'Cancelling...', 'Order cancelled')
         setCancelling(false)
-        if (saved) onChange(saved)
+        if (!saved) return
+        onCancelled?.()
+        onChange(saved)
     }
 
     const items = order.orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -73,8 +75,8 @@ const StoreOrder = ({ order, request, onChange }) => {
                 </div>
 
                 <div className="space-y-5">
-                    {!['DELIVERED', 'CANCELLED'].includes(order.status) && <p className="flex gap-2 text-slate-600"><TruckIcon size={18} className="shrink-0 text-slate-400" /> <span>Estimated delivery<br /><b className="font-medium text-slate-800">{estimateText(order)}</b></span></p>}
-                    <Timeline order={order} />
+                    {!['DELIVERED', 'CANCELLED', 'AWAITING_PAYMENT'].includes(order.status) && <p className="flex gap-2 text-slate-600"><TruckIcon size={18} className="shrink-0 text-slate-400" /> <span>Estimated delivery<br /><b className="font-medium text-slate-800">{estimateText(order)}</b></span></p>}
+                    {order.status === 'AWAITING_PAYMENT' ? <p>The store gets this order once it is paid.</p> : <Timeline order={order} />}
                     {(order.courier || order.trackingNumber || order.trackingUrl) && (
                         <div>
                             {(order.courier || order.trackingNumber) && <p className="break-words text-slate-700">{[order.courier, order.trackingNumber].filter(Boolean).join(': ')}</p>}
@@ -89,7 +91,7 @@ const StoreOrder = ({ order, request, onChange }) => {
                 {store.contact && <a href={`tel:${store.contact}`} className="inline-flex items-center gap-1.5 hover:text-slate-800"><PhoneIcon size={14} /> {store.contact}</a>}
                 <div className="ml-auto flex flex-wrap items-center gap-4">
                     <OrderReturns order={order} request={request} onChange={onChange} />
-                    {order.status === 'ORDER_PLACED' && <button type="button" disabled={cancelling} onClick={cancel} className="text-sm text-red-500 hover:text-red-700 disabled:opacity-60">Cancel order</button>}
+                    {['ORDER_PLACED', 'AWAITING_PAYMENT'].includes(order.status) && <button type="button" disabled={cancelling} onClick={cancel} className="text-sm text-red-500 hover:text-red-700 disabled:opacity-60">Cancel order</button>}
                 </div>
             </footer>
             {rating && <RatingModal ratingModal={rating} setRatingModal={setRating} save={async (body) => onChange(await request('/ratings', { method: 'POST', body }))} />}

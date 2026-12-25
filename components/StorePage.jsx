@@ -4,13 +4,18 @@ import ProductCard from "@/components/ProductCard"
 import ViewLocation from "@/components/ViewLocation"
 import { deliveryText } from "@/lib/delivery"
 import { offerLabel } from "@/lib/money"
+import { knowMeasurementId, trackStorePage } from "@/lib/ga"
 import { recordVisit } from "@/lib/visits"
 import { MailIcon, MapPinIcon, PhoneIcon, StarIcon, TagIcon, TruckIcon } from "lucide-react"
 import { useEffect } from "react"
 
 export default function StorePage({ store }) {
 
-    useEffect(() => recordVisit({ storeId: store.id }), [store.id])
+    useEffect(() => {
+        recordVisit({ storeId: store.id })
+        knowMeasurementId(store.id, store.analytics)
+        trackStorePage(store, { list: store.products })
+    }, [store.id])
 
     return (
         <div className="min-h-[70vh] mx-6">

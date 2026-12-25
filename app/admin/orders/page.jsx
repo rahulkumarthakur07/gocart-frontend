@@ -3,6 +3,7 @@ import { useState } from "react"
 import Avatar from "@/components/Avatar"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TableCard from "@/components/dashboard/TableCard"
+import { methodName } from "@/lib/payments"
 import AdminOrderDrawer from "@/components/admin/AdminOrderDrawer"
 import { dateFilter, paymentFilter, statusFilter } from "@/lib/filters"
 import { useList } from "@/lib/list"
@@ -50,7 +51,7 @@ export default function AdminOrders() {
                         <td className="px-4 py-3 text-slate-600">{order.store.name}</td>
                         <td className="hidden md:table-cell px-4 py-3 text-slate-800">{order.units}</td>
                         <td className="px-4 py-3 font-medium text-slate-800">{formatMoney(order.total, order.currency)}{order.refunded > 0 && <p className="text-xs font-normal text-slate-400">-{formatMoney(order.refunded, order.currency)} refunded</p>}</td>
-                        <td className="hidden lg:table-cell px-4 py-3 text-slate-600">{order.paymentMethod}</td>
+                        <td className="hidden lg:table-cell px-4 py-3 text-slate-600">{methodName(order.paymentMethod)}</td>
                         <td className="px-4 py-3"><StatusPill value={order.status} /></td>
                         <td className="hidden md:table-cell whitespace-nowrap px-4 py-3">{new Date(order.createdAt).toLocaleDateString()}</td>
                     </tr>

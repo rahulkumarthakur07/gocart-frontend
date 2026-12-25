@@ -53,6 +53,8 @@ export default function Profile() {
         return { ...saved, image }
     }
 
+    const sameDigits = (a, b) => a.replace(/\D/g, '') === b.replace(/\D/g, '')
+
     const onSubmit = async (e) => {
         e.preventDefault()
         if (!check(e.currentTarget)) return
@@ -101,6 +103,9 @@ export default function Profile() {
                     <label htmlFor="profile-phone">Mobile number{form.address.street && <Required />}</label>
                     <PhoneInput mobile id="profile-phone" name="phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} className="h-10 rounded border border-slate-200" required={Boolean(form.address.street)} {...errorProps(errors, 'phone')} />
                     <FieldError errors={errors} name="phone" />
+                    {user.phone && (sameDigits(form.phone, user.phone)
+                        ? <p className={user.phoneVerified ? 'text-green-700' : ''}>{user.phoneVerified ? 'Confirmed by SMS. You order without another code.' : 'Not confirmed yet. We send a code by SMS with your next order.'}</p>
+                        : <p>A new number is confirmed by SMS with your next order.</p>)}
                     <label className="flex w-fit cursor-pointer items-center gap-2"><input type="checkbox" role="switch" checked={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.checked })} className="size-4 accent-green-700" /> This number has WhatsApp.</label>
                 </div>
                 <fieldset className="flex flex-col gap-4">
@@ -110,7 +115,7 @@ export default function Profile() {
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg bg-slate-50 px-4 py-3 text-xs">
                     <dt>Customer ID</dt><dd className="break-all text-slate-700">{user.id}</dd>
                     {user.createdAt && <><dt>Member since</dt><dd className="text-slate-700">{new Date(user.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</dd></>}
-                    <dt>Account</dt><dd className="text-slate-700">{user.status === 'active' ? 'Active' : 'Suspended'}{user.emailVerified && ', email verified'}</dd>
+                    <dt>Account</dt><dd className="text-slate-700">{user.status === 'active' ? 'Active' : 'Suspended'}{user.emailVerified && ', email verified'}{user.phoneVerified && ', phone verified'}</dd>
                 </dl>
                 {cropper}
                 <button disabled={saving} className="w-fit bg-slate-800 text-white px-8 py-2.5 rounded hover:bg-slate-900 active:scale-95 transition disabled:opacity-60">Save Changes</button>

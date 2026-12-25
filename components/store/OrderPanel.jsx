@@ -5,6 +5,7 @@ import toast from "react-hot-toast"
 import { Fact, drawerField } from "@/components/dashboard/Drawer"
 import OrderFacts from "@/components/dashboard/OrderFacts"
 import Link from "@/components/Link"
+import ParcelBox from "@/components/store/ParcelBox"
 import OrderSteps from "@/components/store/OrderSteps"
 import StatusPill from "@/components/dashboard/StatusPill"
 import TrackingFields, { trackingChanged, trackingOf } from "@/components/store/TrackingFields"
@@ -12,6 +13,7 @@ import { api } from "@/lib/api"
 import { getStoredUser } from "@/lib/auth-client"
 import { notify } from "@/lib/notify"
 import { canCancel, hasTracking, laterThan, nextStep, shortStatus } from "@/lib/order-status"
+import { methodName } from "@/lib/payments"
 import { can } from "@/lib/permissions"
 import { printOrder } from "@/lib/print-order"
 
@@ -114,6 +116,7 @@ const OrderPanel = ({ order, onChange, onBack }) => {
                         <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-amber-700">The customer asked for a return. <Link href={`/store/returns?q=${order.id}`} className="font-medium underline">See returns</Link></p>
                     )}
                     {order.user && order.orderItems && <OrderFacts order={order} ship={false} />}
+                    <ParcelBox order={order} onChange={onChange} disabled={saving} />
                     {editsTracking && <div className="mt-5"><TrackingFields value={tracking} onChange={setTracking} disabled={saving} /></div>}
                 </div>
                 <div className="border-t border-slate-200 p-5 md:border-l md:border-t-0">
@@ -122,7 +125,7 @@ const OrderPanel = ({ order, onChange, onBack }) => {
                     <p className="text-slate-600">{[order.address?.street, order.address?.city, order.address?.state].filter(Boolean).join(', ')}</p>
                     {order.address?.phone && <a href={`tel:${order.address.phone}`} className="mt-1 block text-green-700 hover:underline">{order.address.phone}</a>}
                     {order.deliveryEstimate && <p className="mt-4 text-sm text-slate-500">Promised: {order.deliveryEstimate}</p>}
-                    <p className="mt-4 text-sm text-slate-500">{order.paymentMethod === 'COD' ? 'Cash on delivery' : order.paymentMethod}{order.isPaid ? ', paid' : ', not paid'}</p>
+                    <p className="mt-4 text-sm text-slate-500">{methodName(order.paymentMethod)}{order.isPaid ? ', paid' : ', not paid'}</p>
                 </div>
             </div>
         </section>
