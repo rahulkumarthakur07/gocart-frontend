@@ -60,7 +60,7 @@ const AddressModal = ({ setShowAddressModal, onAdded, look = dialogLook }) => {
                     <input name="state" onChange={handleAddressChange} value={address.state} className={`outline-none w-full ${look.field}`} type="text" placeholder="State *" required />
                 </div>
                 <div className="flex gap-4">
-                    <input name="zip" onChange={handleAddressChange} value={address.zip} className={`outline-none w-full ${look.field}`} type="text" placeholder="Zip code *" required />
+                    <input name="zip" onChange={handleAddressChange} value={address.zip} className={`outline-none w-full ${look.field}`} type="text" placeholder="Zip code" />
                     <input name="country" onChange={handleAddressChange} value={address.country} className={`outline-none w-full ${look.field}`} type="text" placeholder="Country *" required />
                 </div>
                 <PhoneInput name="phone" onChange={(phone) => setAddress({ ...address, phone })} value={address.phone} className={look.phone} placeholder="Phone *" required />

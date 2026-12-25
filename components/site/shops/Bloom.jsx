@@ -5,7 +5,7 @@ import Link from "@/components/Link"
 import { promoOf } from "@/lib/shop-values"
 import { storeValue } from "@/lib/site"
 import { Field, Go, useSite } from "../theme"
-import { About, Art, Badge, Button, CategoryPicture, Contact, InCart, Links, Logo, Name, NoCategories, Price, Products, Promises, Quick, Rate, Reviews, Shot, SignUp, Title, toCategory, useCategories } from "./kit"
+import { Account, About, Art, Badge, Button, CategoryPicture, Contact, InCart, Links, Logo, Name, NoCategories, Price, Products, Promises, Quick, Rate, Reviews, Shot, SignUp, Title, toCategory, useCategories } from "./kit"
 import shopTheme from "./ShopSite"
 import "./bloom.css"
 
@@ -20,6 +20,7 @@ const Nav = () => (
             <Logo />
             <nav aria-label="Main"><Links /></nav>
             <div className="acts">
+                <Account />
                 <Go to={{ name: 'products' }} aria-label="Search"><SearchIcon size={22} strokeWidth={1.8} /></Go>
                 <Go to={{ name: 'cart' }} aria-label="Cart"><ShoppingBagIcon size={22} strokeWidth={1.8} /><InCart /></Go>
             </div>

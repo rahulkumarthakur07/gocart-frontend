@@ -24,8 +24,11 @@ export default function AdminDashboard() {
 
     return (
         <div className="text-slate-500">
+            {dashboardData.smsReady === false && (
+                <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">SMS is not set up, so shoppers cannot confirm their phone number and nobody can place an order. Set EK_MESSAGE_API_KEY and EK_MESSAGE_TEMPLATE_ID on the server of the API, and restart it.</p>
+            )}
             {dashboardData.emailReady === false && (
-                <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">Email is not set up, so shoppers cannot confirm their address and nobody can place an order. <Link href="/admin/settings" className="font-medium underline">Set up email</Link></p>
+                <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">Email is not set up, so nobody hears about an order and nobody can create an account. <Link href="/admin/settings" className="font-medium underline">Set up email</Link></p>
             )}
             <StatCards cards={[
                 { title: 'Total Products', value: dashboardData.products, icon: ShoppingBasketIcon },

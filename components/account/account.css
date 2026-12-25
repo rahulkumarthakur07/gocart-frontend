@@ -1,0 +1,156 @@
+/* The account dialog. One for every store: lib/account.js sets the --ac- variables to the look of
+   the store it opens over. */
+.account {
+    --ac-bg: #fff;
+    --ac-ink: #13201a;
+    --ac-button: #0f6b34;
+    --ac-on-button: #f8fafc;
+    --ac-accent: #0f6b34;
+    --ac-radius: 20px;
+    --ac-button-radius: 10px;
+    --ac-field-radius: 10px;
+    --ac-line: color-mix(in srgb, var(--ac-ink) 20%, var(--ac-bg));
+    --ac-soft: color-mix(in srgb, var(--ac-ink) 70%, var(--ac-bg));
+    --ac-red: color-mix(in srgb, #dc2626 78%, var(--ac-ink));
+
+    box-sizing: border-box;
+    width: min(30rem, 100vw - 2rem);
+    max-width: none;
+    max-height: min(46rem, 100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-top: 4px solid var(--ac-accent);
+    border-radius: min(var(--ac-radius), 24px);
+    background: var(--ac-bg);
+    color: var(--ac-ink);
+    font-family: var(--ac-font, inherit);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.35);
+}
+.account::backdrop {
+    background: rgb(15 20 18 / 0.5);
+    backdrop-filter: blur(3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .account[open] { animation: account-in 220ms ease-out; }
+}
+@keyframes account-in {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+.account-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1.125rem 1.5rem 0;
+    color: var(--ac-soft);
+    font-size: 0.8125rem;
+}
+.account-head img { width: 2rem; height: 2rem; object-fit: contain; border-radius: min(var(--ac-field-radius), 8px); }
+.account-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-head button { margin-left: auto; padding: 0.5rem; margin-right: -0.5rem; border-radius: 999px; cursor: pointer; }
+.account-body { padding: 0.75rem 1.5rem 1.25rem; }
+.account h2 {
+    font-family: var(--ac-heading-font, inherit);
+    font-weight: var(--ac-heading-weight, 600);
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+.account-lead { margin-top: 0.25rem; color: var(--ac-soft); overflow-wrap: anywhere; }
+.account-form { display: grid; gap: 0.875rem; margin-top: 1.125rem; }
+.account-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.account-form label:not(.account-label) > span, .account-label { display: block; margin-bottom: 0.25rem; font-size: 0.8125rem; font-weight: 500; }
+.account-field {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--ac-line);
+    border-radius: min(var(--ac-field-radius), 16px);
+    background: color-mix(in srgb, var(--ac-bg) 60%, #fff);
+    color: inherit;
+    /* Below 16px a phone zooms in. */
+    font-size: 1rem;
+    outline: none;
+}
+.account-field::placeholder, .account-phone input::placeholder { color: color-mix(in srgb, var(--ac-ink) 50%, var(--ac-bg)); }
+.account-field:focus, .account-phone:focus-within, .account .account-code input:focus {
+    border-color: var(--ac-accent);
+    outline: 3px solid color-mix(in srgb, var(--ac-accent) 25%, transparent);
+    outline-offset: 0;
+}
+.account-field[aria-invalid="true"] { border-color: var(--ac-red); }
+.account-phone { display: flex; padding: 0; }
+.account-phone * { color: inherit; }
+.account-phone option, .account-field option { background: #fff; color: #13201a; }
+.account-phone input { font-size: 1rem; }
+.account .account-code input {
+    border: 1px solid var(--ac-line);
+    border-radius: min(var(--ac-field-radius), 16px);
+    background: color-mix(in srgb, var(--ac-bg) 60%, #fff);
+    color: inherit;
+}
+
+.account-toggle { display: flex; align-items: center; gap: 0.625rem; cursor: pointer; font-size: 0.875rem; }
+.account-toggle > span { margin: 0 !important; font-size: inherit !important; font-weight: 400 !important; }
+.account-toggle input {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.375rem;
+    height: 1.375rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ac-ink) 30%, var(--ac-bg));
+    cursor: pointer;
+    transition: background 150ms;
+}
+.account-toggle input::before {
+    content: "";
+    position: absolute;
+    inset: 0.1875rem auto auto 0.1875rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: #fff;
+    transition: transform 150ms;
+}
+.account-toggle input:checked { background: var(--ac-accent); }
+.account-toggle input:checked::before { transform: translateX(1rem); }
+
+.account-submit {
+    min-height: 2.875rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: min(var(--ac-button-radius), 999px);
+    background: var(--ac-button);
+    color: var(--ac-on-button);
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 150ms, transform 150ms;
+}
+.account-submit:hover { filter: brightness(1.1); }
+.account-submit:active { transform: scale(0.98); }
+.account-submit:disabled { opacity: 0.6; cursor: default; }
+.account-link { color: var(--ac-accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.account-link:disabled { color: var(--ac-soft); text-decoration: none; cursor: default; }
+.account :is(button, a, .account-toggle input):focus-visible { outline: 3px solid color-mix(in srgb, var(--ac-accent) 45%, transparent); outline-offset: 2px; }
+.account-error { color: var(--ac-red); font-size: 0.875rem; }
+.account-note { padding: 0.625rem 0.875rem; border-radius: min(var(--ac-field-radius), 12px); background: color-mix(in srgb, var(--ac-accent) 12%, var(--ac-bg)); font-size: 0.875rem; }
+.account-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font-size: 0.875rem; }
+.account-foot { padding: 0.75rem 1.5rem 1rem; border-top: 1px solid var(--ac-line); color: var(--ac-soft); font-size: 0.75rem; }
+
+@media (max-width: 30rem) {
+    .account {
+        width: 100vw;
+        max-height: 94dvh;
+        margin: auto 0 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .account-head, .account-body, .account-foot { padding-left: 1.125rem; padding-right: 1.125rem; }
+}

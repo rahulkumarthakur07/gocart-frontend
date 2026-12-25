@@ -1,13 +1,13 @@
 'use client'
 import { Geologica } from "next/font/google"
-import { StarIcon, UserRoundIcon } from "lucide-react"
+import { PackageIcon, StarIcon } from "lucide-react"
 import Link from "@/components/Link"
 import { formatMoney } from "@/lib/money"
 import { pictured } from "@/lib/shop-values"
 import { pickedProducts, topProducts } from "@/lib/site"
 import { useSelect } from "../parts"
 import { Field, Go, useSite } from "../theme"
-import { About, AddButton, Art, Badge, Button, CategoryPicture, Contact, InCart, Links, Logo, Name, NoCategories, PickNote, Price, Products, PromiseList, Rate, Reviews, SearchBox, Shot, SignUp, Title, count, toCategory, useCategories } from "./kit"
+import { Account, About, AddButton, Art, Badge, Button, CategoryPicture, Contact, InCart, Links, Logo, Name, NoCategories, PickNote, Price, Products, PromiseList, Rate, Reviews, SearchBox, Shot, SignUp, Title, count, toCategory, useCategories } from "./kit"
 import shopTheme from "./ShopSite"
 import "./drop.css"
 
@@ -21,7 +21,8 @@ const Nav = () => (
             <Logo />
             <SearchBox />
             <div>
-                <Link href="/orders" aria-label="My orders" className="user"><UserRoundIcon size={22} strokeWidth={1.8} /></Link>
+                <Link href="/orders" aria-label="My orders" className="user"><PackageIcon size={22} strokeWidth={1.8} /></Link>
+                <Account className="user" />
                 <Go to={{ name: 'cart' }} className="btn">Cart <InCart /></Go>
             </div>
         </div>

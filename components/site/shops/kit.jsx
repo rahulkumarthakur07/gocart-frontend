@@ -1,7 +1,8 @@
 'use client'
 import { createContext, useContext, useState } from "react"
 import Image from "next/image"
-import { ArrowRightIcon, ArrowUpRightIcon, BanknoteIcon, CheckIcon, ImagePlusIcon, PlusIcon, RotateCcwIcon, SearchIcon, TruckIcon } from "lucide-react"
+import { ArrowRightIcon, ArrowUpRightIcon, BanknoteIcon, CheckIcon, ImagePlusIcon, PlusIcon, RotateCcwIcon, SearchIcon, TruckIcon, UserRoundIcon } from "lucide-react"
+import AccountLink from "@/components/account/AccountLink"
 import { useDispatch, useSelector } from "react-redux"
 import Link from "@/components/Link"
 import ViewLocation from "@/components/ViewLocation"
@@ -38,6 +39,12 @@ export const Logo = () => {
 export const Links = () => {
     const { view } = useSite()
     return menu.map(([name, label]) => <Go key={name} to={{ name }} aria-current={view.name === name ? 'page' : undefined}>{label}</Go>)
+}
+
+// The account of the shopper, one for all stores.
+export const Account = ({ size = 22, children, ...props }) => {
+    const { live } = useSite()
+    return <AccountLink live={live} {...props}><UserRoundIcon size={size} strokeWidth={1.8} />{children}</AccountLink>
 }
 
 // The number in the cart. A preview has none.

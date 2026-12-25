@@ -4,7 +4,9 @@ import dynamic from "next/dynamic"
 import Image from "next/image"
 import ViewLocation from "@/components/ViewLocation"
 import Link from "@/components/Link"
-import { ImagePlusIcon, MailIcon, MapPinIcon, PhoneIcon, ShoppingCartIcon, StarIcon, TagIcon } from "lucide-react"
+import { ImagePlusIcon, MailIcon, MapPinIcon, PhoneIcon, ShoppingCartIcon, StarIcon, TagIcon, UserRoundIcon } from "lucide-react"
+import AccountLink from "@/components/account/AccountLink"
+import { useStoreLook } from "@/lib/account"
 import { useSelector } from "react-redux"
 import Avatar from "@/components/Avatar"
 import ProductCard from "@/components/ProductCard"
@@ -222,6 +224,9 @@ export default function StoreSite({ store, page, edit = null, live = false, view
         if (view.name !== 'cart') recordVisit(view.name === 'product' ? { productId: view.id } : { storeId: store.id })
     }, [live, store.id, view.name, view.id])
 
+    // Those of the themes do this themselves.
+    const storeLook = useStoreLook(store, page, live && !page.theme)
+
     const Themed = themes[page.theme]
     if (Themed) return (
         <EditContext.Provider value={edit}>
@@ -231,12 +236,13 @@ export default function StoreSite({ store, page, edit = null, live = false, view
 
     return (
         <EditContext.Provider value={edit}>
-            <div data-store-site className="flex min-h-screen flex-col bg-white" style={isDesigned(page) ? undefined : pageLook(page.look)}>
+            <div data-store-site ref={storeLook} className="flex min-h-screen flex-col bg-white" style={isDesigned(page) ? undefined : pageLook(page.look)}>
                 <div className="bg-slate-50 text-xs text-slate-500">
                     <div className={`${inner} flex items-center justify-between gap-4 py-2`}>
                         <Link href="/" aria-label="Yetiwize marketplace"><Wordmark className="text-base" /></Link>
                         <div className="flex items-center gap-5">
                             {isOwner && <Link href="/store" className="hover:text-slate-800">Dashboard</Link>}
+                            <AccountLink live={live} className="flex items-center gap-1.5 hover:text-slate-800"><UserRoundIcon size={14} /> Account</AccountLink>
                             <Link href="/cart" className="flex items-center gap-1.5 hover:text-slate-800"><ShoppingCartIcon size={14} /> Cart ({cartCount})</Link>
                         </div>
                     </div>

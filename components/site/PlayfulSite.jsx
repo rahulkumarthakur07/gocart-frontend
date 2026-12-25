@@ -3,7 +3,9 @@ import { useContext, useState } from "react"
 import Image from "next/image"
 import ViewLocation from "@/components/ViewLocation"
 import Link from "@/components/Link"
-import { ArrowRightIcon, ImagePlusIcon, MenuIcon, PlusIcon, SearchIcon, ShoppingBagIcon, XIcon } from "lucide-react"
+import { ArrowRightIcon, ImagePlusIcon, MenuIcon, PlusIcon, SearchIcon, ShoppingBagIcon, XIcon, UserRoundIcon } from "lucide-react"
+import AccountLink from "@/components/account/AccountLink"
+import { useStoreLook } from "@/lib/account"
 import { useSelector } from "react-redux"
 import { imageUrl } from "@/lib/images"
 import { formatMoney } from "@/lib/money"
@@ -100,6 +102,7 @@ const Nav = () => {
                 {open === 'search' ? <Search onClose={() => setOpen(null)} /> : <nav className={`${display.className} hidden gap-9 font-medium text-play-ink lg:flex`}>{links}</nav>}
                 <div className="flex shrink-0 items-center gap-2">
                     <button type="button" aria-label={open === 'search' ? 'Close search' : 'Search'} onClick={() => setOpen(open === 'search' ? null : 'search')} className={round}>{open === 'search' ? <XIcon size={18} /> : <SearchIcon size={18} />}</button>
+                    <AccountLink live={live} className={round}><UserRoundIcon size={18} /></AccountLink>
                     <Go to={{ name: 'cart' }} className={`${display.className} ${press} flex items-center gap-2.5 rounded-full bg-play-ink py-1 pl-3 pr-1 font-medium text-white sm:py-1.5 sm:pl-4 sm:pr-1.5`}>
                         <ShoppingBagIcon size={16} /> <span className="max-sm:sr-only">Cart</span>
                         <span className="flex size-8 items-center justify-center rounded-full bg-play-yellow text-sm font-semibold text-play-ink">{live ? cartCount : 0}</span>
@@ -399,6 +402,7 @@ export default function PlayfulSite({ store, page, live, view, isOwner }) {
     const socials = Object.entries(networks).filter(([name]) => find('play-footer')?.props[name])
 
     const Page = pages[site.view.name]
+    const storeLook = useStoreLook(store, page, live)
     // Every page has the announcement and the menu above it, and the footer below.
     const around = (types) => page.sections.filter(({ type }) => types.includes(type))
     const draw = (section) => {
@@ -413,7 +417,7 @@ export default function PlayfulSite({ store, page, live, view, isOwner }) {
 
     return (
         <Site.Provider value={site}>
-            <div data-store-site id="top" className={`${body.className} flex min-h-screen flex-col bg-play-cream`} style={page.look && { backgroundColor: page.look.background, color: page.look.text }}>
+            <div data-store-site ref={storeLook} id="top" className={`${body.className} flex min-h-screen flex-col bg-play-cream`} style={page.look && { backgroundColor: page.look.background, color: page.look.text }}>
                 {/* The cart ends in the checkout, so nothing of a store's design reaches it. */}
                 <Canvas store={store} page={site.view.name === 'cart' ? plain : page} css={site.view.name === 'home'} className="flex-1">
                     {Page ? <>{around(['play-bar', 'play-nav']).map(draw)}<Page /></> : page.sections.map(draw)}

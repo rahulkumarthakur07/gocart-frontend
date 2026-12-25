@@ -4,7 +4,7 @@ import { ArrowUpRightIcon, SearchIcon, ShoppingBagIcon } from "lucide-react"
 import Link from "@/components/Link"
 import { pictured } from "@/lib/shop-values"
 import { Field, Go, useField, useSite } from "../theme"
-import { Art, Badge, Button, CategoryPicture, Contact, FooterLinks, InCart, Links, Logo, Name, NoCategories, Price, Products, Promises, Quick, Reviews, Shot, SignUp, Title, toCategory, useBare, useCategories } from "./kit"
+import { Account, Art, Badge, Button, CategoryPicture, Contact, FooterLinks, InCart, Links, Logo, Name, NoCategories, Price, Products, Promises, Quick, Reviews, Shot, SignUp, Title, toCategory, useBare, useCategories } from "./kit"
 import shopTheme from "./ShopSite"
 import "./stride.css"
 
@@ -26,6 +26,7 @@ const Nav = ({ section }) => (
             <Logo />
             <nav aria-label="Main"><Links /></nav>
             <div className="acts">
+                <Account size={23} />
                 <Go to={{ name: 'products' }} aria-label="Search"><SearchIcon size={23} strokeWidth={1.8} /></Go>
                 <Go to={{ name: 'cart' }} aria-label="Cart"><ShoppingBagIcon size={23} strokeWidth={1.8} /><InCart /></Go>
             </div>

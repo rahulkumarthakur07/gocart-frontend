@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/money"
 import { pictured } from "@/lib/shop-values"
 import { EditContext, useSelect } from "../parts"
 import { Field, Go, useField, useSite } from "../theme"
-import { About, Art, Badge, Button, CategoryPicture, Contact, Empty, InCart, Links, Logo, Name, NoCategories, PickNote, Price, Promises, Quick, Rate, Reviews, Shot, SignUp, Stars, Title, count, toCategory, useCategories, useProducts, useSlider } from "./kit"
+import { Account, About, Art, Badge, Button, CategoryPicture, Contact, Empty, InCart, Links, Logo, Name, NoCategories, PickNote, Price, Promises, Quick, Rate, Reviews, Shot, SignUp, Stars, Title, count, toCategory, useCategories, useProducts, useSlider } from "./kit"
 import shopTheme from "./ShopSite"
 import "./notch.css"
 
@@ -20,6 +20,7 @@ const Nav = () => (
             <Logo />
             <nav aria-label="Main"><Links /></nav>
             <div className="right">
+                <Account size={20} className="circle edge" />
                 <Go to={{ name: 'products' }} className="circle edge" aria-label="Search"><SearchIcon size={20} /></Go>
                 <Go to={{ name: 'cart' }} className="pill-cart">Cart <InCart /><i><ArrowUpRightIcon size={18} /></i></Go>
             </div>

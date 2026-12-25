@@ -43,7 +43,7 @@ export default function Addresses() {
                         <div key={address.id} className="flex flex-col rounded-lg border border-slate-200 p-5 text-sm text-slate-500 break-words">
                             <p className="text-base font-medium text-slate-800">{address.name}</p>
                             <p className="mt-2">{address.street}</p>
-                            <p>{address.city}, {address.state}, {address.zip}</p>
+                            <p>{[address.city, address.state, address.zip].filter(Boolean).join(', ')}</p>
                             <p>{address.country}</p>
                             <p className="mt-2">{address.phone}</p>
                             <p>{address.email}</p>

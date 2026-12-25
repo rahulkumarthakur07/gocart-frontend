@@ -5,32 +5,49 @@ import { useImageCropper } from "@/components/ImageCropper"
 import Loading from "@/components/Loading"
 import PageTitle from "@/components/PageTitle"
 import { api } from "@/lib/api"
-import { fetchCurrentUser, getStoredUser } from "@/lib/auth-client"
+import { fetchCurrentUser } from "@/lib/auth-client"
+import AddressFields, { EMPTY_ADDRESS } from "@/components/account/AddressFields"
+import PhoneInput from "@/components/PhoneInput"
+import toast from "react-hot-toast"
+import { useDispatch } from "react-redux"
+import { setAddresses } from "@/lib/features/address/addressSlice"
 import { notify } from "@/lib/notify"
 import { uploadImage } from "@/lib/upload"
 import Required from "@/components/Required"
 
 const field = "p-2 px-4 outline-none border border-slate-200 rounded w-full"
 
+const formOf = ({ name, phone, whatsapp, address }) => ({ name, phone, whatsapp, address: { ...EMPTY_ADDRESS, ...address } })
+
+// One profile for all stores: what is saved here is what every store and checkout uses.
 export default function Profile() {
 
+    const dispatch = useDispatch()
     const [user, setUser] = useState(null)
-    const [name, setName] = useState('')
+    const [form, setForm] = useState(null)
+    const { name } = form || {}
     // undefined: unchanged. '': removed. Otherwise the picked file and its preview.
     const [picture, setPicture] = useState(undefined)
     const [saving, setSaving] = useState(false)
     const [cropper, crop] = useImageCropper()
 
     useEffect(() => {
-        const stored = getStoredUser()
-        setUser(stored)
-        setName(stored?.name || '')
+        api('/api/account')
+            .then((profile) => {
+                setUser(profile)
+                setForm(formOf(profile))
+            })
+            .catch((error) => toast.error(error.message))
     }, [])
 
     const save = async () => {
-        const body = { name }
-        if (picture !== undefined) body.image = picture ? await uploadImage(picture.file) : ''
-        return api('/api/auth/me', { method: 'PATCH', body })
+        const { address, phone, ...rest } = form
+        // An older account can have no address or number yet. A seller does not need one.
+        const body = { ...rest, ...(phone && { phone }), ...(address.street && { address }) }
+        const saved = await api('/api/account', { method: 'PATCH', body })
+        if (picture === undefined) return saved
+        const { user: { image } } = await api('/api/auth/me', { method: 'PATCH', body: { image: picture ? await uploadImage(picture.file) : '' } })
+        return { ...saved, image }
     }
 
     const onSubmit = async (e) => {
@@ -38,12 +55,14 @@ export default function Profile() {
         setSaving(true)
         const saved = await notify(save(), 'Saving profile...', 'Profile saved')
         if (saved) {
-            setUser(saved.user)
-            setName(saved.user.name)
+            setUser(saved)
+            setForm(formOf(saved))
             setPicture(undefined)
             // Updates the name in the header
             await fetchCurrentUser().catch(() => {})
             window.dispatchEvent(new Event('gocart-auth'))
+            // For the checkout
+            api('/api/addresses').then((list) => dispatch(setAddresses(list))).catch(() => {})
         }
         setSaving(false)
     }
@@ -61,7 +80,7 @@ export default function Profile() {
 
     return (
         <>
-            <PageTitle heading="Profile" text="Your name and picture" linkText="Reset password" path="/forgot-password" />
+            <PageTitle heading="Profile" text="One profile for every store on Yetiwize" linkText="Reset password" path="/forgot-password" />
 
             <form onSubmit={onSubmit} className="flex flex-col gap-5 max-w-lg text-sm text-slate-500">
                 <div className="flex items-center gap-4">
@@ -72,8 +91,22 @@ export default function Profile() {
                     </label>
                     {image && <button type="button" onClick={() => setPicture('')} className="text-red-500 hover:text-red-800 transition">Remove</button>}
                 </div>
-                <label className="flex flex-col gap-2"><span>Name<Required /></span><input name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={field} required /></label>
+                <label className="flex flex-col gap-2"><span>Full name<Required /></span><input name="name" value={name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className={field} required /></label>
                 <label className="flex flex-col gap-2">Email<input type="email" value={user.email} className={`${field} bg-slate-50 text-slate-400`} disabled /></label>
+                <div className="flex flex-col gap-3">
+                    <label htmlFor="profile-phone">Mobile number{form.address.street && <Required />}</label>
+                    <PhoneInput id="profile-phone" name="phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} className="h-10 rounded border border-slate-200" required={Boolean(form.address.street)} />
+                    <label className="flex w-fit cursor-pointer items-center gap-2"><input type="checkbox" role="switch" checked={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.checked })} className="size-4 accent-green-700" /> This number has WhatsApp.</label>
+                </div>
+                <fieldset className="flex flex-col gap-4">
+                    <legend className="mb-3 text-base font-medium text-slate-700">Delivery address</legend>
+                    <AddressFields value={form.address} onChange={(address) => setForm({ ...form, address })} className={`${field} mt-2 bg-white`} pair="grid gap-4 sm:grid-cols-2" optional={!user.address && !form.address.street} />
+                </fieldset>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg bg-slate-50 px-4 py-3 text-xs">
+                    <dt>Customer ID</dt><dd className="break-all text-slate-700">{user.id}</dd>
+                    {user.createdAt && <><dt>Member since</dt><dd className="text-slate-700">{new Date(user.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</dd></>}
+                    <dt>Account</dt><dd className="text-slate-700">{user.status === 'active' ? 'Active' : 'Suspended'}{user.emailVerified && ', email verified'}</dd>
+                </dl>
                 {cropper}
                 <button disabled={saving} className="w-fit bg-slate-800 text-white px-8 py-2.5 rounded hover:bg-slate-900 active:scale-95 transition disabled:opacity-60">Save Changes</button>
             </form>

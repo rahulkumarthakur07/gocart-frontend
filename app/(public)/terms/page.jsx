@@ -10,7 +10,7 @@ export default function Terms() {
             intro="By creating an account, ordering or opening a store on Yetiwize you agree to these terms."
             sections={[
                 ['Who sells to you', 'Every product is sold by the store named on its page, not by Yetiwize. When you order, you buy from that store. It is responsible for the product, the delivery and any return. A cart with products of several stores becomes one order for each store.'],
-                ['Ordering without an account', 'You do not need an account to order. We confirm your email address with a code and send the order there. Anyone with the link in that email can see and cancel the order, so keep it to yourself.'],
+                ['Ordering without an account', 'You do not need an account to order. We confirm your mobile number with a code by SMS, and send the order to your email address. Anyone with the link in that email can see and cancel the order, so keep it to yourself.'],
                 ['Your account', 'Give correct details, keep your password to yourself and tell us if someone else uses your account. One person may not pretend to be another.'],
                 ['Prices, delivery and payment', [
                     'Prices are set by the store and shown in its currency. The cart shows discounts and the delivery charge before you order.',

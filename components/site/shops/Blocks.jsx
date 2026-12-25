@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/money"
 import { pictured } from "@/lib/shop-values"
 import { EditContext } from "../parts"
 import { Field, Go, useSite } from "../theme"
-import { About, AddButton, Art, Badge, Button, CategoryPicture, Contact, InCart, Links, Logo, Name, NoCategories, Price, Products, Promises, Rate, Reviews, Shot, SignUp, Title, toCategory, useBare, useCategories } from "./kit"
+import { Account, About, AddButton, Art, Badge, Button, CategoryPicture, Contact, InCart, Links, Logo, Name, NoCategories, Price, Products, Promises, Rate, Reviews, Shot, SignUp, Title, toCategory, useBare, useCategories } from "./kit"
 import shopTheme from "./ShopSite"
 import "./blocks.css"
 
@@ -22,7 +22,7 @@ const Arrow = () => <ArrowRightIcon size={22} />
 
 const Nav = () => (
     <header className="bk-top">
-        <div className="wrap"><Logo /><nav aria-label="Main"><Links /></nav><Go to={{ name: 'cart' }} className="btn">Cart <InCart /></Go></div>
+        <div className="wrap"><Logo /><nav aria-label="Main"><Links /></nav><Account className="grid size-11 place-items-center" /><Go to={{ name: 'cart' }} className="btn">Cart <InCart /></Go></div>
     </header>
 )
 

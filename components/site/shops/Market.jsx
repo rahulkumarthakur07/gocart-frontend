@@ -6,7 +6,7 @@ import { offerLabel } from "@/lib/money"
 import { promoOf } from "@/lib/shop-values"
 import { storeValue } from "@/lib/site"
 import { Field, Go, useSite } from "../theme"
-import { AddButton, Art, Button, CategoryPicture, Contact, InCart, Logo, Name, NoCategories, Price, Products, PromiseList, Rate, Reviews, SearchBox, Shot, SignUp, Title, count, toCategory, useBare, useCategories } from "./kit"
+import { Account, AddButton, Art, Button, CategoryPicture, Contact, InCart, Logo, Name, NoCategories, Price, Products, PromiseList, Rate, Reviews, SearchBox, Shot, SignUp, Title, count, toCategory, useBare, useCategories } from "./kit"
 import shopTheme from "./ShopSite"
 import "./market.css"
 
@@ -26,6 +26,7 @@ const Nav = () => {
                 <SearchBox />
                 <nav aria-label="Your shopping">
                     <Link href="/orders" aria-label="Orders"><TruckIcon size={21} strokeWidth={1.8} /><span>Orders</span></Link>
+                    <Account size={21}><span>Account</span></Account>
                     <Go to={{ name: 'cart' }} aria-label="Cart"><ShoppingBagIcon size={21} strokeWidth={1.8} /><span>Cart</span><InCart /></Go>
                 </nav>
             </div>

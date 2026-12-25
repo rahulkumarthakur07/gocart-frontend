@@ -2,6 +2,7 @@
 import { CircleHelp, CircleUser, LogOut, Package, Plug, Search, ShoppingBag, ShoppingCart, X } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/Link";
+import AccountLink from "@/components/account/AccountLink";
 import mark from "@/assets/mark.png";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -70,7 +71,7 @@ const Navbar = () => {
                     </Link>
 
                     {/* Desktop Menu */}
-                    <div className="hidden sm:flex items-center gap-4 lg:gap-6 2xl:gap-8 text-slate-600 max-lg:text-sm">
+                    <div className="hidden sm:flex items-center gap-3 md:gap-4 lg:gap-6 2xl:gap-8 text-slate-600 max-lg:text-sm">
                         <Link href="/" className="max-md:hidden">Home</Link>
                         <Link href="/shop">Shop</Link>
                         <Link href="/#features" className="max-lg:hidden">Features</Link>
@@ -95,9 +96,12 @@ const Navbar = () => {
                                 <ProfileMenu src={user.image} name={user.name} items={profileItems} />
                             </div>
                         ) : (
-                            <Link href="/login" className="whitespace-nowrap px-6 py-2 bg-green-700 hover:bg-green-800 transition text-white rounded-full">
+                            <>
+                            <AccountLink mode="login" className="flex items-center gap-2 whitespace-nowrap"><CircleUser size={18} className="lg:hidden" /><span className="max-lg:hidden">Sign in</span></AccountLink>
+                            <Link href="/login" className="whitespace-nowrap px-4 lg:px-6 py-2 bg-green-700 hover:bg-green-800 transition text-white rounded-full">
                                 Seller login
                             </Link>
+                            </>
                         )}
 
                     </div>
@@ -124,7 +128,8 @@ const Navbar = () => {
                         )}
                         {!searchOpen && (
                             <>
-                                <Link href="/orders" aria-label="My orders" className="rounded-full p-2 text-slate-600"><Package size={18} /></Link>
+                                {!user && <AccountLink mode="login" className="rounded-full p-1.5 text-slate-600"><CircleUser size={18} /></AccountLink>}
+                                <Link href="/orders" aria-label="My orders" className="rounded-full p-1.5 text-slate-600"><Package size={18} /></Link>
                                 <Link href="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 text-slate-600">
                                     <ShoppingCart size={18} />
                                     {cartCount > 0 && <span className="absolute right-0 top-0 grid min-w-4 place-items-center rounded-full bg-slate-600 px-1 text-[10px] leading-4 text-white">{cartCount}</span>}

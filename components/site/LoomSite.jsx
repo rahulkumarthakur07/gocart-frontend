@@ -1,7 +1,9 @@
 'use client'
 import { useContext, useMemo, useState } from "react"
 import Image from "next/image"
-import { ImagePlusIcon, MenuIcon, SearchIcon, XIcon } from "lucide-react"
+import { ImagePlusIcon, MenuIcon, SearchIcon, XIcon, UserRoundIcon } from "lucide-react"
+import AccountLink from "@/components/account/AccountLink"
+import { useStoreLook } from "@/lib/account"
 import { useSelector } from "react-redux"
 import Link from "@/components/Link"
 import ViewLocation from "@/components/ViewLocation"
@@ -81,6 +83,7 @@ const Nav = () => {
                 <nav className="hidden gap-8 pt-1 font-medium text-loom-cloth lg:flex">{links}</nav>
                 <div className="flex items-center">
                     <button type="button" aria-label={open === 'search' ? 'Close search' : 'Search'} aria-expanded={open === 'search'} onClick={() => toggle('search')} className={icon}>{open === 'search' ? <XIcon size={20} /> : <SearchIcon size={20} />}</button>
+                    <AccountLink live={live} className={icon}><UserRoundIcon size={20} /></AccountLink>
                     <button type="button" aria-label="Menu" aria-expanded={open === 'menu'} onClick={() => toggle('menu')} className={`${icon} lg:hidden`}>{open === 'menu' ? <XIcon size={22} /> : <MenuIcon size={22} />}</button>
                     <Go to={{ name: 'cart' }} className={`${press} ml-1 flex h-11 items-center gap-2 bg-loom-cloth px-3 pt-1 font-semibold text-white hover:bg-loom-accent`}>Cart <span className="text-loom-thread">{live ? total : 0}</span></Go>
                 </div>
@@ -327,6 +330,7 @@ export default function LoomSite({ store, page, live, view, isOwner }) {
     const socials = Object.entries(networks).filter(([name]) => find('loom-footer')?.props[name])
 
     const Page = pages[site.view.name]
+    const storeLook = useStoreLook(store, page, live)
     const draw = (section) => {
         const Block = blocks[section.type]
         if (!Block) return null
@@ -339,7 +343,7 @@ export default function LoomSite({ store, page, live, view, isOwner }) {
 
     return (
         <Site.Provider value={site}>
-            <div data-store-site id="top" style={{ ...style, ...(page.look && { backgroundColor: page.look.background, color: page.look.text }) }} className={`${font.className} flex min-h-screen flex-col bg-loom-paper selection:bg-loom-thread selection:text-loom-cloth [&_:is(a,button):focus-visible]:outline-3 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-loom-thread`}>
+            <div data-store-site ref={storeLook} id="top" style={{ ...style, ...(page.look && { backgroundColor: page.look.background, color: page.look.text }) }} className={`${font.className} flex min-h-screen flex-col bg-loom-paper selection:bg-loom-thread selection:text-loom-cloth [&_:is(a,button):focus-visible]:outline-3 [&_:is(a,button):focus-visible]:outline-offset-2 [&_:is(a,button):focus-visible]:outline-loom-thread`}>
                 {/* The cart ends in the checkout, so nothing of a store's design reaches it. */}
                 <Canvas store={store} page={site.view.name === 'cart' ? plain : page} css={site.view.name === 'home'} className="flex-1">
                     {/* Every page has the menu above it and the footer below. */}

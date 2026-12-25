@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
+import toast from "react-hot-toast"
 import { useDispatch, useSelector } from "react-redux"
 import { api } from "@/lib/api"
 import { clearSession, getToken } from "@/lib/auth-client"
@@ -88,8 +89,9 @@ export default function StoreSync() {
                 let { cart } = await api('/api/cart', { token })
                 if (getToken() !== token) return
                 if (Object.keys(guest).length) {
-                    const merged = { ...cart }
-                    for (const [id, quantity] of Object.entries(guest)) merged[id] = (merged[id] || 0) + quantity
+                    // The quantity on the screen counts. What is only in the account comes with it.
+                    const merged = { ...cart, ...guest }
+                    if (Object.keys(merged).length > Object.keys(guest).length) toast('We added the items you had saved in your account to your cart.')
                     // Removed first, so a second tab cannot add the same items again.
                     localStorage.removeItem(GUEST_CART_KEY)
                     cart = (await api('/api/cart', { method: 'PUT', token, body: { cart: merged } })).cart

@@ -1,6 +1,7 @@
 'use client'
 import { useContext } from "react"
 import Link from "@/components/Link"
+import { useStoreLook } from "@/lib/account"
 import Canvas from "../Canvas"
 import { EditContext } from "../parts"
 import { Go, Site, networks, useThemedSite } from "../theme"
@@ -24,6 +25,7 @@ export default function shopTheme({ theme, blocks, Card, fonts, Bar, sideFilters
         const [nav, footer] = [find(`${theme}-nav`), find(`${theme}-footer`)]
         const socials = Object.entries(networks).filter(([name]) => footer?.props[name])
         const Page = pages[site.view.name]
+        const storeLook = useStoreLook(store, page, live)
         // The cart ends in the checkout, so nothing of a store's design reaches it.
         const look = site.view.name === 'cart' ? plain : page
 
@@ -40,7 +42,7 @@ export default function shopTheme({ theme, blocks, Card, fonts, Bar, sideFilters
         return (
             <Site.Provider value={site}>
                 <Shop.Provider value={shop}>
-                    <div data-store-site id="top" style={{ ...fonts, ...(page.look && { backgroundColor: page.look.background, color: page.look.text }) }} className={`shop t-${theme}`}>
+                    <div data-store-site ref={storeLook} id="top" style={{ ...fonts, ...(page.look && { backgroundColor: page.look.background, color: page.look.text }) }} className={`shop t-${theme}`}>
                         <Canvas store={store} page={look} css={site.view.name === 'home'} className="flex-1">
                             {Page ? <>{nav && draw(nav)}<main><Page /></main></> : page.sections.map(draw)}
                         </Canvas>
